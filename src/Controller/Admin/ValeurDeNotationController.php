@@ -2,7 +2,7 @@
 
 namespace App\Controller\Admin;
 
-use App\Entity\Partie;
+use App\Entity\GrilleDeNotation;
 use App\Entity\ValeurDeNotation;
 use App\Form\ValeurDeNotationType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -13,24 +13,24 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ValeurDeNotationController extends AbstractController
 {
-    // Afficher les valeurs de notation d'une partie
-    #[Route('/admin/partie/{id}/notations', name: 'admin_valeur_notation_index', requirements: ['id' => '\d+'])]
-    public function index(Partie $partie): Response
+    // Afficher les valeurs de notation d'une grille
+    #[Route('/admin/grille/{id}/notations', name: 'admin_valeur_notation_index', requirements: ['id' => '\d+'])]
+    public function index(GrilleDeNotation $grille): Response
     {
-        // Récupérer les valeurs de notation associées à cette partie
-        $valeurs = $partie->getValeurDeNotations();
+        // Récupérer les valeurs associées à la grille
+        $valeurs = $grille->getValeurDeNotations();
 
-        // Envoyer les valeurs au template Twig
+        // Envoyer les valeurs et la grille au template Twig
         return $this->render('admin/valeur_de_notation/index.html.twig', [
-            'partie' => $partie,
+            'grille' => $grille,
             'valeurs' => $valeurs,
         ]);
     }
 
-    // Ajouter une valeur de notation à une partie
-    #[Route('/admin/partie/{id}/notation/create', name: 'admin_valeur_notation_new', requirements: ['id' => '\d+'])]
+    // Ajouter une valeur de notation à une grille
+    #[Route('/admin/grille/{id}/notation/create', name: 'admin_valeur_notation_new', requirements: ['id' => '\d+'])]
     public function new(
-        Partie $partie,
+        GrilleDeNotation $grille,
         Request $request,
         EntityManagerInterface $entityManager
     ): Response {
@@ -46,8 +46,8 @@ final class ValeurDeNotationController extends AbstractController
         // Vérification de l'envoi et de la validité du formulaire
         if ($form->isSubmitted() && $form->isValid()) {
 
-            // Associer la valeur de notation à la partie
-            $valeur->setPartie($partie);
+            // Associer la valeur à la grille
+            $valeur->setGrilleDeNotation($grille);
 
             // Enregistrer la date de création
             $valeur->setCreatedAt(new \DateTimeImmutable());
@@ -63,14 +63,14 @@ final class ValeurDeNotationController extends AbstractController
 
             // Retourner à la liste des valeurs
             return $this->redirectToRoute('admin_valeur_notation_index', [
-                'id' => $partie->getId(),
+                'id' => $grille->getId(),
             ]);
         }
 
         // Afficher le formulaire
         return $this->render('admin/valeur_de_notation/new.html.twig', [
             'form' => $form,
-            'partie' => $partie,
+            'grille' => $grille,
         ]);
     }
 
@@ -81,8 +81,8 @@ final class ValeurDeNotationController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager
     ): Response {
-        // Récupérer la partie associée à la valeur
-        $partie = $valeur->getPartie();
+        // Récupérer la grille associée à la valeur
+        $grille = $valeur->getGrilleDeNotation();
 
         // Créer le formulaire avec les données existantes
         $form = $this->createForm(ValeurDeNotationType::class, $valeur);
@@ -101,7 +101,7 @@ final class ValeurDeNotationController extends AbstractController
 
             // Retourner à la liste des valeurs
             return $this->redirectToRoute('admin_valeur_notation_index', [
-                'id' => $partie->getId(),
+                'id' => $grille->getId(),
             ]);
         }
 
@@ -109,7 +109,7 @@ final class ValeurDeNotationController extends AbstractController
         return $this->render('admin/valeur_de_notation/edit.html.twig', [
             'form' => $form,
             'valeur' => $valeur,
-            'partie' => $partie,
+            'grille' => $grille,
         ]);
     }
 
@@ -120,8 +120,8 @@ final class ValeurDeNotationController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager
     ): Response {
-        // Récupérer la partie associée à la valeur
-        $partie = $valeur->getPartie();
+        // Récupérer la grille associée à la valeur
+        $grille = $valeur->getGrilleDeNotation();
 
         // Vérifier le jeton CSRF avant la suppression
         if ($this->isCsrfTokenValid(
@@ -138,7 +138,7 @@ final class ValeurDeNotationController extends AbstractController
 
         // Retourner à la liste des valeurs
         return $this->redirectToRoute('admin_valeur_notation_index', [
-            'id' => $partie->getId(),
+            'id' => $grille->getId(),
         ]);
     }
 }

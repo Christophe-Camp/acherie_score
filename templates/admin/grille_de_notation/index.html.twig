@@ -1,0 +1,66 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Grilles de notation{% endblock %}
+
+{% block body %}
+
+    <div class="container mt-5">
+
+        <h1 class="mb-4">Grilles de notation</h1>
+
+        <h4>Partie : {{ partie.nom }}</h4>
+
+        <hr>
+
+        {# Vérifier si la partie possède des grilles #}
+        {% if grilles is empty %}
+
+            <div class="alert alert-info">
+                Aucune grille de notation n'a encore été créée pour cette partie.
+            </div>
+
+        {% else %}
+
+            <table class="table table-bordered table-striped">
+
+                <thead>
+                    <tr>
+                        <th>Nom de la grille</th>
+                        <th>Date de création</th>
+                        <th>Nombre de valeurs</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for grille in grilles %}
+
+                        <tr>
+                            <td>{{ grille.nom }}</td>
+
+                            <td>
+                                {{ grille.createdAt|date('d/m/Y H:i') }}
+                            </td>
+
+                            <td>
+                                {{ grille.valeurDeNotations|length }}
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        {% endif %}
+
+        <a href="{{ path('admin_partie_show', {id: partie.id}) }}"
+           class="btn btn-secondary">
+            Retour à la partie
+        </a>
+
+    </div>
+
+{% endblock %}

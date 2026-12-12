@@ -117,4 +117,95 @@ final class PartieController extends AbstractController
             'partie' => $partie,
         ]);
     }
+
+    // Ouvrir une partie pour permettre aux archers de s'inscrire
+    #[Route('/admin/partie/{id}/ouvrir', name: 'admin_partie_ouvrir', methods: ['POST'])]
+    public function ouvrir(
+        Partie $partie,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        // Vérifier le jeton de sécurité du formulaire
+        if (!$this->isCsrfTokenValid('ouvrir' . $partie->getId(), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide.');
+        }
+
+        // Vérifier que la partie est bien en brouillon
+        if ($partie->getStatu() !== 'brouillon') {
+            $this->addFlash('error', 'Cette partie ne peut pas être ouverte.');
+            return $this->redirectToRoute('admin_partie_show', ['id' => $partie->getId()]);
+        }
+
+        // Changer le statut de la partie
+        $partie->setStatu('ouverte');
+        $partie->setUpdatedAt(new \DateTimeImmutable());
+
+        // Enregistrer les modifications
+        $entityManager->flush();
+
+        $this->addFlash('success', 'La partie est maintenant ouverte aux inscriptions.');
+
+        return $this->redirectToRoute('admin_partie_show', ['id' => $partie->getId()]);
+    }
+
+    // Démarrer une partie
+    #[Route('/admin/partie/{id}/demarrer', name: 'admin_partie_demarrer', methods: ['POST'])]
+    public function demarrer(
+        Partie $partie,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        // Vérifier le jeton de sécurité du formulaire
+        if (!$this->isCsrfTokenValid('demarrer' . $partie->getId(), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide.');
+        }
+
+        // Vérifier que la partie est bien ouverte
+        if ($partie->getStatu() !== 'ouverte') {
+            $this->addFlash('error', 'Cette partie ne peut pas être démarrée.');
+            return $this->redirectToRoute('admin_partie_show', ['id' => $partie->getId()]);
+        }
+
+        // Changer le statut de la partie
+        $partie->setStatu('en_cours');
+        $partie->setUpdatedAt(new \DateTimeImmutable());
+
+        // Enregistrer les modifications
+        $entityManager->flush();
+
+        $this->addFlash('success', 'La partie a démarré.');
+
+        return $this->redirectToRoute('admin_partie_show', ['id' => $partie->getId()]);
+    }
+
+    // Terminer une partie
+    #[Route('/admin/partie/{id}/terminer', name: 'admin_partie_terminer', methods: ['POST'])]
+    public function terminer(
+        Partie $partie,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        // Vérifier le jeton de sécurité du formulaire
+        if (!$this->isCsrfTokenValid('terminer' . $partie->getId(), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide.');
+        }
+
+        // Vérifier que la partie est bien en cours
+        if ($partie->getStatu() !== 'en_cours') {
+            $this->addFlash('error', 'Cette partie ne peut pas être terminée.');
+            return $this->redirectToRoute('admin_partie_show', ['id' => $partie->getId()]);
+        }
+
+        // Changer le statut de la partie
+        $partie->setStatu('terminee');
+        $partie->setUpdatedAt(new \DateTimeImmutable());
+
+        // Enregistrer les modifications
+        $entityManager->flush();
+
+        $this->addFlash('success', 'La partie est terminée.');
+
+        return $this->redirectToRoute('admin_partie_show', ['id' => $partie->getId()]);
+    }
+
 }

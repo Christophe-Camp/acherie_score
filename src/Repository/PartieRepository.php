@@ -16,6 +16,17 @@ class PartieRepository extends ServiceEntityRepository
         parent::__construct($registry, Partie::class);
     }
 
+    // Compter le nombre total de parties
+    public function countParties(): int
+    {
+        return $this->count([]);
+    }
+
+    // Compter les parties selon leur statut
+    public function countByStatu(string $statu): int
+    {
+        return $this->count(['statu' => $statu]);
+    }
 //    /**
 //     * @return Partie[] Returns an array of Partie objects
 //     */

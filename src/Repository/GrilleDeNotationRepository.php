@@ -16,6 +16,16 @@ class GrilleDeNotationRepository extends ServiceEntityRepository
         parent::__construct($registry, GrilleDeNotation::class);
     }
 
+    // Récupérer toutes les grilles d'une partie
+    public function findByPartie(int $partieId): array
+    {
+        return $this->createQueryBuilder('g')
+            ->andWhere('g.partie = :partieId')
+            ->setParameter('partieId', $partieId)
+            ->orderBy('g.nom', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 //    /**
 //     * @return GrilleDeNotation[] Returns an array of GrilleDeNotation objects
 //     */

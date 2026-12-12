@@ -31,6 +31,42 @@
                     {{ partie.jetonDePartage }}
                 </p>
 
+                <hr>
+
+                {# Actions selon le statut de la partie #}
+
+                {% if partie.statu == 'brouillon' %}
+                    <form method="post" action="{{ path('admin_partie_ouvrir', {id: partie.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('ouvrir' ~ partie.id) }}">
+                        <button class="btn btn-success">
+                            Ouvrir la partie
+                        </button>
+                    </form>
+
+                {% elseif partie.statu == 'ouverte' %}
+                    <form method="post" action="{{ path('admin_partie_demarrer', {id: partie.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('demarrer' ~ partie.id) }}">
+                        <button class="btn btn-primary">
+                            Démarrer la partie
+                        </button>
+                    </form>
+
+                {% elseif partie.statu == 'en_cours' %}
+                    <form method="post" action="{{ path('admin_partie_terminer', {id: partie.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('terminer' ~ partie.id) }}">
+                        <button class="btn btn-danger">
+                            Terminer la partie
+                        </button>
+                    </form>
+
+                {% elseif partie.statu == 'terminee' %}
+                    <p class="text-success">
+                        Cette partie est terminée.
+                    </p>
+                {% endif %}
+
+                <hr>
+
                 <a href="{{ path('admin_partie_index') }}" class="btn btn-secondary">
                     Retour aux parties
                 </a>
