@@ -1,0 +1,25 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer une partie{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+
+        <h1 class="mb-4">Créer une partie</h1>
+
+        {{ form_start(form) }}
+
+            {{ form_row(form.nom) }}
+            {{ form_row(form.description) }}
+            {{ form_row(form.nombreDeCibles) }}
+            {{ form_row(form.flechesParCible) }}
+
+            <button type="submit" class="btn btn-primary mt-3">
+                Créer la partie
+            </button>
+
+        {{ form_end(form) }}
+
+    </div>
+{% endblock %}

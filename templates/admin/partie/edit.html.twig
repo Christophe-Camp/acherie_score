@@ -1,0 +1,29 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier une partie{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+
+        <h1 class="mb-4">Modifier la partie : {{ partie.nom }}</h1>
+
+        {{ form_start(form) }}
+
+            {{ form_row(form.nom) }}
+            {{ form_row(form.description) }}
+            {{ form_row(form.nombreDeCibles) }}
+            {{ form_row(form.flechesParCible) }}
+
+            <button type="submit" class="btn btn-warning mt-3">
+                Enregistrer les modifications
+            </button>
+
+            <a href="{{ path('admin_partie_index') }}" class="btn btn-secondary mt-3">
+                Annuler
+            </a>
+
+        {{ form_end(form) }}
+
+    </div>
+{% endblock %}

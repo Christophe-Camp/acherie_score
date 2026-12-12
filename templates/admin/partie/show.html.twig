@@ -1,0 +1,46 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de la partie{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+
+        <h1 class="mb-4">Détails de la partie</h1>
+
+        <div class="card">
+            <div class="card-body">
+
+                <h3>{{ partie.nom }}</h3>
+
+                <p><strong>Description :</strong> {{ partie.description }}</p>
+
+                <p><strong>Nombre de cibles :</strong> {{ partie.nombreDeCibles }}</p>
+
+                <p><strong>Flèches par cible :</strong> {{ partie.flechesParCible }}</p>
+
+                <p><strong>Statut :</strong> {{ partie.statu }}</p>
+
+                <p>
+                    <strong>Date de création :</strong>
+                    {{ partie.createdAt|date('d/m/Y H:i') }}
+                </p>
+
+                <p>
+                    <strong>Jeton de partage :</strong>
+                    {{ partie.jetonDePartage }}
+                </p>
+
+                <a href="{{ path('admin_partie_index') }}" class="btn btn-secondary">
+                    Retour aux parties
+                </a>
+
+                <a href="{{ path('admin_partie_edit', {id: partie.id}) }}" class="btn btn-warning">
+                    Modifier
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+{% endblock %}

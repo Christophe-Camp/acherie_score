@@ -1,0 +1,63 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription - {{ partie.nom }}{% endblock %}
+
+{% block body %}
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+
+                    <h1 class="h3 mb-2">Inscription</h1>
+
+                    <p class="text-muted">
+                        Partie : <strong>{{ partie.nom }}</strong>
+                    </p>
+
+                    <hr>
+
+                    <p>
+                        Renseigne les informations du participant
+                        pour rejoindre cette partie.
+                    </p>
+
+                    {{ form_start(form) }}
+
+                        {{ form_row(form.prenom) }}
+
+                        {{ form_row(form.sex) }}
+
+                        {{ form_row(form.categorie) }}
+
+                        {{ form_row(form.cibleDepart) }}
+
+                        <div class="d-flex justify-content-between mt-4">
+
+                            <a href="{{ path('app_participant_partie', {
+                                jeton: partie.jetonDePartage
+                            }) }}" class="btn btn-secondary">
+                                Retour
+                            </a>
+
+                            <button type="submit" class="btn btn-primary">
+                                Valider mon inscription
+                            </button>
+
+                        </div>
+
+                    {{ form_end(form) }}
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

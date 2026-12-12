@@ -1,0 +1,70 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes parties{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Mes parties</h1>
+
+            <a href="{{ path('admin_partie_new') }}" class="btn btn-primary">
+                Créer une partie
+            </a>
+        </div>
+
+        {% if parties is empty %}
+
+            <div class="alert alert-info">
+                Aucune partie n'a encore été créée.
+            </div>
+
+        {% else %}
+
+            <table class="table table-striped table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nom</th>
+                        <th>Description</th>
+                        <th>Nombre de cibles</th>
+                        <th>Flèches par cible</th>
+                        <th>Statut</th>
+                        <th>Date de création</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for partie in parties %}
+                        <tr>
+                            <td>{{ partie.nom }}</td>
+                            <td>{{ partie.description }}</td>
+                            <td>{{ partie.nombreDeCibles }}</td>
+                            <td>{{ partie.flechesParCible }}</td>
+                            <td>{{ partie.statu }}</td>
+                            <td>{{ partie.createdAt|date('d/m/Y H:i') }}</td>
+                            <td>
+                                <a href="{{ path('admin_partie_show', {id: partie.id}) }}"
+                                   class="btn btn-info btn-sm">
+                                    Voir
+                                </a>
+
+                                <a href="{{ path('admin_partie_edit', {id: partie.id}) }}"
+                                   class="btn btn-warning btn-sm">
+                                    Modifier
+                                </a>
+                                <a href="{{ path('admin_valeur_notation_index', {id: partie.id}) }}"
+                                    class="btn btn-success btn-sm">
+                                    Gérer les notations
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        {% endif %}
+
+    </div>
+{% endblock %}

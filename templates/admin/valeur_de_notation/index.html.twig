@@ -1,0 +1,103 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Valeurs de notation{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1>Valeurs de notation</h1>
+                <p class="text-muted">
+                    Partie : {{ partie.nom }}
+                </p>
+            </div>
+
+            <a href="{{ path('admin_valeur_notation_new', {id: partie.id}) }}"
+               class="btn btn-primary">
+                Ajouter une valeur
+            </a>
+        </div>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% if valeurs is empty %}
+
+            <div class="alert alert-info">
+                Aucune valeur de notation n'a encore été créée pour cette partie.
+            </div>
+
+        {% else %}
+
+            <table class="table table-striped table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Ordre</th>
+                        <th>Couleur</th>
+                        <th>Nom</th>
+                        <th>Points</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for valeur in valeurs %}
+                        <tr>
+                            <td>{{ valeur.ordreAffichage }}</td>
+
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span style="
+                                        display: inline-block;
+                                        width: 30px;
+                                        height: 30px;
+                                        background-color: {{ valeur.couleur }};
+                                        border: 1px solid #000;
+                                        border-radius: 5px;
+                                    "></span>
+
+                                    <small>{{ valeur.couleur }}</small>
+                                </div>
+                            </td>
+
+                            <td>{{ valeur.label }}</td>
+                            <td>{{ valeur.points }}</td>
+
+                            <td>
+                                <a href="{{ path('admin_valeur_notation_edit', {id: valeur.id}) }}"
+                                   class="btn btn-warning btn-sm">
+                                    Modifier
+                                </a>
+
+                                <form method="post"
+                                      action="{{ path('admin_valeur_notation_delete', {id: valeur.id}) }}"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Voulez-vous vraiment supprimer cette valeur de notation ?');">
+
+                                    <input type="hidden"
+                                           name="_token"
+                                           value="{{ csrf_token('delete' ~ valeur.id) }}">
+
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        Supprimer
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        {% endif %}
+
+        <a href="{{ path('admin_partie_index') }}" class="btn btn-secondary mt-3">
+            Retour aux parties
+        </a>
+
+    </div>
+{% endblock %}

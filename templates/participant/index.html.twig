@@ -1,0 +1,36 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ partie.nom }}{% endblock %}
+
+{% block body %}
+
+<div class="container mt-5">
+
+    <h1>{{ partie.nom }}</h1>
+
+    {% if partie.description %}
+        <p>{{ partie.description }}</p>
+    {% endif %}
+
+    <hr>
+
+    <p>
+        <strong>Nombre de cibles :</strong>
+        {{ partie.nombreDeCibles }}
+    </p>
+
+    <p>
+        <strong>Flèches par cible :</strong>
+        {{ partie.flechesParCible }}
+    </p>
+
+    <a href="{{ path('app_participant_inscription', {
+        jeton: partie.jetonDePartage
+    }) }}" class="btn btn-primary">
+        S'inscrire à cette partie
+    </a>
+
+</div>
+
+{% endblock %}
