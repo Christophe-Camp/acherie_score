@@ -1,0 +1,80 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Classement - {{ partie.nom }}{% endblock %}
+
+{% block body %}
+
+<div class="container mt-5">
+
+    <h1 class="mb-3">Classement provisoire</h1>
+
+    <h2 class="h4 mb-4">{{ partie.nom }}</h2>
+
+    {% if classement is empty %}
+
+        <div class="alert alert-info">
+            Aucun participant inscrit pour le moment.
+        </div>
+
+    {% else %}
+
+        <div class="table-responsive">
+
+            <table class="table table-striped table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Rang</th>
+                        <th>Prénom</th>
+                        <th>Catégorie</th>
+                        <th>Sexe</th>
+                        <th>Cibles validées</th>
+                        <th>Total des points</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    
+                    {% for participant in classement %}
+
+                        <tr class="
+                            {% if participant.rang == 1 %}table-warning
+                            {% elseif participant.rang == 2 %}table-secondary
+                            {% elseif participant.rang == 3 %}table-info
+                            {% endif %}
+                        ">
+
+                            <td>
+                                {% if participant.rang == 1 %}
+                                    🥇 <strong>1er</strong>
+                                {% elseif participant.rang == 2 %}
+                                    🥈 <strong>2e</strong>
+                                {% elseif participant.rang == 3 %}
+                                    🥉 <strong>3e</strong>
+                                {% else %}
+                                    {{ participant.rang }}
+                                {% endif %}
+                            </td>
+
+                            <td>{{ participant.prenom }}</td>
+                            <td>{{ participant.categorie|capitalize }}</td>
+                            <td>{{ participant.sex|capitalize }}</td>
+                            <td>{{ participant.nombreCiblesValidees }}</td>
+                            <td><strong>{{ participant.totalPoints }}</strong></td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

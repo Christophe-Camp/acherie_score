@@ -31,6 +31,16 @@
         S'inscrire à cette partie
     </a>
 
+
+    {% if partie.statu == 'en_cours' %}
+        <a href="{{ path('app_classement', {
+            jeton: partie.jetonDePartage
+        }) }}" class="btn btn-success ms-2">
+            Voir le classement provisoire
+        </a>
+    {% endif %}
+
+
 </div>
 
 {% endblock %}

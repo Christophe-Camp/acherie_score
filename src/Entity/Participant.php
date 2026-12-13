@@ -30,6 +30,10 @@ class Participant
     #[ORM\Column(length: 30)]
     private ?string $statu = null;
 
+    // Nombre de cibles validées par le participant
+    #[ORM\Column(options: ['default' => 0])]
+    private int $nombreCiblesValidees = 0;
+
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
@@ -109,6 +113,24 @@ class Participant
     public function setStatu(string $statu): static
     {
         $this->statu = $statu;
+
+        return $this;
+    }
+
+    /**
+     * Récupérer le nombre de cibles validées
+     */
+    public function getNombreCiblesValidees(): int
+    {
+        return $this->nombreCiblesValidees;
+    }
+
+    /**
+     * Modifier le nombre de cibles validées
+     */
+    public function setNombreCiblesValidees(int $nombreCiblesValidees): static
+    {
+        $this->nombreCiblesValidees = $nombreCiblesValidees;
 
         return $this;
     }
