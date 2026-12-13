@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\GrilleDeNotation;
 use App\Entity\ValeurDeNotation;
 use App\Form\ValeurDeNotationType;
+use App\Repository\ValeurDeNotationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,10 +16,17 @@ final class ValeurDeNotationController extends AbstractController
 {
     // Afficher les valeurs de notation d'une grille
     #[Route('/admin/grille/{id}/notations', name: 'admin_valeur_notation_index', requirements: ['id' => '\d+'])]
-    public function index(GrilleDeNotation $grille): Response
-    {
-        // Récupérer les valeurs associées à la grille
-        $valeurs = $grille->getValeurDeNotations();
+    
+    public function index(
+        GrilleDeNotation $grille,
+        ValeurDeNotationRepository $valeurDeNotationRepository
+    ): Response {
+
+        // Récupérer les valeurs dans l'ordre d'affichage
+        $valeurs = $valeurDeNotationRepository->findBy(
+            ['grilleDeNotation' => $grille],
+            ['ordreAffichage' => 'ASC']
+        );
 
         // Envoyer les valeurs et la grille au template Twig
         return $this->render('admin/valeur_de_notation/index.html.twig', [
@@ -26,6 +34,7 @@ final class ValeurDeNotationController extends AbstractController
             'valeurs' => $valeurs,
         ]);
     }
+
 
     // Ajouter une valeur de notation à une grille
     #[Route('/admin/grille/{id}/notation/create', name: 'admin_valeur_notation_new', requirements: ['id' => '\d+'])]

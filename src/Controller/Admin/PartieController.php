@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Partie;
+use App\Entity\Cible;
 use App\Form\PartieType;
 use App\Repository\PartieRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -53,7 +54,23 @@ final class PartieController extends AbstractController
             // Enregistrer la date de création
             $partie->setCreatedAt(new \DateTimeImmutable());
 
-            // Préparer l'enregistrement en base de données
+            // Créer automatiquement les cibles de la partie
+            for ($numero = 1; $numero <= $partie->getNombreDeCibles(); $numero++) {
+
+                // Créer une nouvelle cible
+                $cible = new Cible();
+
+                // Définir son numéro
+                $cible->setNumero($numero);
+
+                // Associer la cible à la partie
+                $partie->addCible($cible);
+
+                // Préparer l'enregistrement de la cible
+                $entityManager->persist($cible);
+            }
+
+            // Préparer l'enregistrement de la partie
             $entityManager->persist($partie);
 
             // Exécuter l'enregistrement

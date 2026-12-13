@@ -3,11 +3,17 @@
 namespace App\Entity;
 
 use App\Repository\ValeurDeNotationRepository;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ValeurDeNotationRepository::class)]
+#[UniqueEntity(
+    fields: ['grilleDeNotation', 'ordreAffichage'],
+    message: 'Cet ordre est déjà utilisé dans cette grille de notation.'
+)]
 class ValeurDeNotation
 {
     #[ORM\Id]
@@ -25,6 +31,7 @@ class ValeurDeNotation
     private ?string $couleur = null;
 
     #[ORM\Column]
+    #[Assert\Positive(message: "L'ordre d'affichage doit être supérieur à zéro.")]
     private ?int $ordreAffichage = null;
 
     #[ORM\Column]

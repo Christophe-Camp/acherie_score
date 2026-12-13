@@ -13,6 +13,8 @@
         </p>
 
         {{ form_start(form) }}
+        
+        {{ form_errors(form) }}
 
             {{ form_row(form.label) }}
             {{ form_row(form.points) }}

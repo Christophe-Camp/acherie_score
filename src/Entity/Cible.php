@@ -21,7 +21,7 @@ class Cible
     private ?Partie $partie = null;
 
     #[ORM\ManyToOne(inversedBy: 'cibles')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?GrilleDeNotation $grilleDeNotation = null;
 
     public function getId(): ?int

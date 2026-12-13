@@ -29,6 +29,7 @@
                         <th>Nom de la grille</th>
                         <th>Date de création</th>
                         <th>Nombre de valeurs</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
 
@@ -45,6 +46,13 @@
 
                             <td>
                                 {{ grille.valeurDeNotations|length }}
+                            </td>
+
+                            <td>
+                                <a href="{{ path('admin_valeur_notation_index', {id: grille.id}) }}"
+                                class="btn btn-primary btn-sm">
+                                    Gérer les valeurs
+                                </a>
                             </td>
                         </tr>
 
