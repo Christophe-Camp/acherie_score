@@ -1,0 +1,513 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Correction des scores de {{ participant.prenom }}{% endblock %}
+
+{% block body %}
+
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
+
+    .page-correction {
+        max-width: 950px;
+        margin: 35px auto;
+        padding: 0 15px;
+    }
+
+    .correction-card {
+        background: white;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    /* En-tête */
+    .correction-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 30px 25px;
+        text-align: center;
+    }
+
+    .correction-header .icone {
+        font-size: 42px;
+        margin-bottom: 10px;
+    }
+
+    .correction-header h1 {
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .correction-header p {
+        color: #dbeafe;
+        margin-bottom: 0;
+    }
+
+    .correction-content {
+        padding: 30px;
+    }
+
+    /* Informations du participant */
+    .participant-card {
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .participant-card h3 {
+        color: #1e3a8a;
+        font-weight: 800;
+        font-size: 19px;
+        margin-bottom: 15px;
+    }
+
+    .participant-infos {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .participant-info {
+        background: white;
+        padding: 14px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .participant-info span {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .participant-info strong {
+        color: #0f172a;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    /* Carte de correction */
+    .cible-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        overflow: hidden;
+        margin-top: 25px;
+    }
+
+    .cible-header {
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+        padding: 18px 22px;
+    }
+
+    .cible-header h2 {
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .cible-content {
+        padding: 22px;
+    }
+
+    .grille-info {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #eff6ff;
+        color: #1e40af;
+        padding: 9px 14px;
+        border-radius: 10px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    /* Une flèche */
+    .fleche-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 18px;
+        margin-bottom: 18px;
+    }
+
+    .fleche-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 17px;
+    }
+
+    .fleche-header h3 {
+        color: #0f172a;
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .badge-score {
+        background: #dcfce7;
+        color: #166534;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .badge-vide {
+        background: #e2e8f0;
+        color: #475569;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    /* Boutons des valeurs */
+    .valeurs-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .form-valeur {
+        margin: 0;
+    }
+
+    .btn-valeur {
+        min-width: 105px;
+        min-height: 135px;
+        padding: 12px;
+        background: white;
+        border: 2px solid #cbd5e1;
+        border-radius: 13px;
+        color: #334155;
+        font-size: 14px;
+        transition: 0.2s ease;
+    }
+
+    .btn-valeur:hover {
+        border-color: #2563eb;
+        background: #eff6ff;
+        transform: translateY(-2px);
+    }
+
+    .btn-valeur.selectionnee {
+        background: #dcfce7;
+        border: 2px solid #16a34a;
+        color: #166534;
+    }
+
+    .couleur-valeur {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 9px;
+        border: 2px solid rgba(15, 23, 42, 0.15);
+        border-radius: 10px;
+    }
+
+    .valeur-label {
+        display: block;
+        font-weight: 800;
+        margin-bottom: 4px;
+    }
+
+    .valeur-points {
+        font-size: 13px;
+    }
+
+    .selection-label {
+        display: block;
+        margin-top: 5px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    /* Retour */
+    .btn-retour {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 55px;
+        margin-top: 25px;
+        padding: 12px 20px;
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+        text-decoration: none;
+        border-radius: 13px;
+        font-weight: 700;
+        transition: 0.3s ease;
+    }
+
+    .btn-retour:hover {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 650px) {
+        .page-correction {
+            margin: 15px auto;
+        }
+
+        .correction-content {
+            padding: 18px 14px;
+        }
+
+        .participant-infos {
+            grid-template-columns: 1fr;
+        }
+
+        .fleche-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .valeurs-container {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .btn-valeur {
+            width: 100%;
+            min-width: 0;
+        }
+    }
+</style>
+
+<div class="page-correction">
+
+    <div class="correction-card">
+
+        {# En-tête #}
+        <div class="correction-header">
+
+            <div class="icone">🎯</div>
+
+            <h1>Correction des scores</h1>
+
+            <p>{{ partie.nom }}</p>
+
+        </div>
+
+        <div class="correction-content">
+
+            {# Informations du participant #}
+            <div class="participant-card">
+
+                <h3>👤 Informations du participant</h3>
+
+                <div class="participant-infos">
+
+                    <div class="participant-info">
+                        <span>Participant</span>
+                        <strong>{{ participant.prenom }}</strong>
+                    </div>
+
+                    <div class="participant-info">
+                        <span>Catégorie</span>
+                        <strong>{{ participant.categorie|capitalize }}</strong>
+                    </div>
+
+                    <div class="participant-info">
+                        <span>Cible de départ</span>
+                        <strong>{{ participant.cibleDepart }}</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            {# Carte de correction de la cible #}
+            <div class="cible-card">
+
+                <div class="cible-header">
+
+                    <h2>
+                        ✏️ Correction de la cible {{ cibleActuelle.numero }}
+                    </h2>
+
+                </div>
+
+                <div class="cible-content">
+
+                    {% if cibleActuelle.grilleDeNotation %}
+
+                        <div class="grille-info">
+                            🎨 Grille de notation :
+                            {{ cibleActuelle.grilleDeNotation.nom }}
+                        </div>
+
+                        {% if valeursNotation is not empty %}
+
+                            {% for numeroFleche in 1..partie.flechesParCible %}
+
+                                {% set scoreActuel = scoresParFleche[numeroFleche] ?? null %}
+
+                                <div class="fleche-card">
+
+                                    <div class="fleche-header">
+
+                                        <h3>
+                                            🏹 Flèche {{ numeroFleche }}
+                                        </h3>
+
+                                        {% if scoreActuel %}
+
+                                            <span class="badge-score">
+                                                ✓ {{ scoreActuel.point }} points enregistrés
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="badge-vide">
+                                                Aucun score
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                    <div class="valeurs-container">
+
+                                        {% for valeur in valeursNotation %}
+
+                                            {% set estSelectionnee = scoreActuel and scoreActuel.valeurDeNotation.id == valeur.id %}
+
+                                            <form
+                                                method="POST"
+                                                action="{{ path('app_saisie_score_correction_enregistrer', {
+                                                    jeton: partie.jetonDePartage,
+                                                    participantId: participant.id,
+                                                    cibleId: cibleActuelle.id
+                                                }) }}"
+                                                class="form-valeur"
+                                            >
+
+                                                <input type="hidden" name="cible_id" value="{{ cibleActuelle.id }}">
+
+                                                <input type="hidden" name="numero_fleche" value="{{ numeroFleche }}">
+
+                                                <input type="hidden" name="valeur_id" value="{{ valeur.id }}">
+
+                                                <input
+                                                    type="hidden"
+                                                    name="_token"
+                                                    value="{{ csrf_token(
+                                                        'correction_score_' ~ participant.id ~ '_' ~ cibleActuelle.id ~ '_' ~ numeroFleche
+                                                    ) }}"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn-valeur {{ estSelectionnee ? 'selectionnee' : '' }}"
+                                                >
+
+                                                    <div
+                                                        class="couleur-valeur"
+                                                        style="background-color: {{ valeur.couleur }};"
+                                                    ></div>
+
+                                                    <span class="valeur-label">
+                                                        {{ valeur.label }}
+                                                    </span>
+
+                                                    <span class="valeur-points">
+                                                        {{ valeur.points }} points
+                                                    </span>
+
+                                                    {% if estSelectionnee %}
+
+                                                        <span class="selection-label">
+                                                            ✓ Sélectionné
+                                                        </span>
+
+                                                    {% endif %}
+
+                                                </button>
+
+                                            </form>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                            {# Messages de confirmation #}
+                            {% for message in app.flashes('success') %}
+
+                                <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+
+                                    {{ message }}
+
+                                    <button
+                                        type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="alert"
+                                        aria-label="Fermer"
+                                    ></button>
+
+                                </div>
+
+                            {% endfor %}
+
+                            <div class="alert alert-info mt-4 mb-0">
+
+                                <strong>ℹ️ Information :</strong>
+
+                                Tu modifies ici les scores d'une cible déjà validée.
+                                La progression du participant ne sera pas modifiée.
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="alert alert-warning">
+                                Cette grille ne contient aucune valeur de notation.
+                            </div>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="alert alert-warning">
+                            Aucune grille de notation n'a été attribuée à cette cible.
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {# Retour aux cibles validées #}
+            <a
+                href="{{ path('app_saisie_score_cibles_validees', {
+                    jeton: partie.jetonDePartage,
+                    participantId: participant.id
+                }) }}"
+                class="btn-retour"
+                data-turbo="false"
+            >
+                ← Retour aux cibles validées
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

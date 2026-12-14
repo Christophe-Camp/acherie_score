@@ -58,6 +58,12 @@ final class ParticipantController extends AbstractController
                 'Cette partie n’existe pas.'
             );
         }
+        // Vérifier que les inscriptions sont encore ouvertes
+        if ($partie->getStatu() !== 'ouverte') {
+            throw $this->createAccessDeniedException(
+                'Les inscriptions à cette partie sont fermées.'
+            );
+        }
 
         // Créer un nouveau participant
         $participant = new Participant();

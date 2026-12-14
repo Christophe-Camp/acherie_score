@@ -1,0 +1,701 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Saisie des scores - {{ partie.nom }}{% endblock %}
+
+{% block body %}
+
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
+
+    .page-saisie {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 15px;
+    }
+
+    .saisie-card {
+        background: white;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    .saisie-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 30px 25px;
+        text-align: center;
+    }
+
+    .saisie-header h1 {
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .saisie-header p {
+        margin-bottom: 0;
+        color: #dbeafe;
+    }
+
+    .saisie-content {
+        padding: 30px;
+    }
+
+    .info-partie {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .info-item {
+        background: #eff6ff;
+        border-radius: 14px;
+        padding: 18px;
+        text-align: center;
+        border: 1px solid #dbeafe;
+    }
+
+    .info-item strong {
+        display: block;
+        color: #1e3a8a;
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .info-item span {
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .section-titre {
+        color: #0f172a;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .section-description {
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+
+    /* Recherche des participants */
+
+    .recherche-participant {
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+    #recherche-participant {
+        min-height: 55px;
+        border: 2px solid #cbd5e1;
+        border-radius: 13px;
+        padding: 12px 16px;
+        font-size: 16px;
+    }
+
+    #recherche-participant:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .resultats-recherche {
+        display: none;
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: white;
+        border: 1px solid #cbd5e1;
+        border-radius: 13px;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+        max-height: 260px;
+        overflow-y: auto;
+    }
+
+    .resultat-participant {
+        padding: 13px 16px;
+        cursor: pointer;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .resultat-participant:last-child {
+        border-bottom: none;
+    }
+
+    .resultat-participant:hover {
+        background: #eff6ff;
+    }
+
+    .resultat-participant strong {
+        color: #0f172a;
+    }
+
+    .resultat-participant small {
+        display: block;
+        color: #64748b;
+        margin-top: 3px;
+    }
+
+    .aucun-resultat {
+        padding: 15px;
+        color: #64748b;
+        text-align: center;
+    }
+
+    /* Participants sélectionnés */
+
+    .participant-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        margin-bottom: 12px;
+        background: white;
+        transition: 0.2s ease;
+    }
+
+    .participant-item:hover {
+        border-color: #93c5fd;
+        background: #f8fafc;
+    }
+
+    .participant-nom {
+        font-weight: 800;
+        color: #0f172a;
+        font-size: 17px;
+    }
+
+    .participant-info {
+        color: #64748b;
+        font-size: 13px;
+        margin-top: 4px;
+    }
+
+    .btn-saisir {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        text-decoration: none;
+        border-radius: 10px;
+        padding: 11px 18px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: 0.3s ease;
+    }
+
+    .btn-saisir:hover {
+        background: linear-gradient(135deg, #ea580c, #c2410c);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-retirer {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: none;
+        border-radius: 10px;
+        padding: 9px 14px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .btn-retirer:hover {
+        background: #fecaca;
+    }
+
+    .selection-section {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 18px;
+        padding: 22px;
+        margin-top: 35px;
+    }
+
+    .selection-section h3 {
+        color: #166534;
+        font-weight: 800;
+    }
+
+    .selection-section .section-description {
+        margin-top: 8px;
+    }
+
+    .selection-vide {
+        background: white;
+        border: 1px dashed #86efac;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .badge-selection {
+        background: #dcfce7;
+        color: #166534;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .btn-retour {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 55px;
+        margin-top: 25px;
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+        text-decoration: none;
+        border-radius: 13px;
+        font-weight: 700;
+        transition: 0.3s ease;
+    }
+
+    .btn-retour:hover {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .aucun-participant {
+        background: #eff6ff;
+        color: #1e40af;
+        padding: 18px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    @media (max-width: 600px) {
+        .page-saisie {
+            margin: 15px auto;
+        }
+
+        .saisie-header {
+            padding: 25px 15px;
+        }
+
+        .saisie-content {
+            padding: 20px 15px;
+        }
+
+        .participant-item {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .participant-item > div:last-child {
+            width: 100%;
+        }
+
+        .participant-item a,
+        .participant-item button {
+            flex: 1;
+        }
+
+        .info-item {
+            padding: 14px 8px;
+        }
+    }
+</style>
+
+<div class="page-saisie">
+
+    <div class="saisie-card">
+
+        {# En-tête #}
+        <div class="saisie-header">
+
+            <div style="font-size: 42px; margin-bottom: 10px;">
+                🏹
+            </div>
+
+            <h1>Saisie des scores</h1>
+
+            <p>{{ partie.nom }}</p>
+
+        </div>
+
+        <div class="saisie-content">
+
+            {# Informations sur la partie #}
+            <div class="info-partie">
+
+                <div class="info-item">
+                    <strong>{{ partie.nombreDeCibles }}</strong>
+                    <span>Cibles</span>
+                </div>
+
+                <div class="info-item">
+                    <strong>{{ partie.flechesParCible }}</strong>
+                    <span>Flèches par cible</span>
+                </div>
+
+            </div>
+
+            {# Recherche des participants #}
+            <h2 class="section-titre">
+                👥 Ajouter des participants
+            </h2>
+
+            <p class="section-description">
+                Tapez les premières lettres du prénom pour retrouver
+                un participant et l'ajouter à ce téléphone.
+            </p>
+
+            {% if participants is empty %}
+
+                <div class="aucun-participant">
+                    Aucun participant n'est encore inscrit à cette partie.
+                </div>
+
+            {% else %}
+
+                <div class="recherche-participant">
+
+                    <input
+                        type="text"
+                        id="recherche-participant"
+                        class="form-control"
+                        placeholder="🔎 Rechercher un prénom..."
+                        autocomplete="off"
+                    >
+
+                    <div
+                        id="resultats-recherche"
+                        class="resultats-recherche"
+                    ></div>
+
+                </div>
+
+                {# Données des participants disponibles pour la recherche #}
+                <div id="donnees-participants" style="display: none;">
+
+                    {% for participant in participants %}
+
+                        <div
+                            class="donnee-participant"
+                            data-id="{{ participant.id }}"
+                            data-prenom="{{ participant.prenom|lower }}"
+                            data-nom="{{ participant.prenom }}"
+                            data-categorie="{{ participant.categorie|capitalize }}"
+                            data-cible="{{ participant.cibleDepart }}"
+                        ></div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+            {# Participants sélectionnés sur ce téléphone #}
+            <div class="selection-section">
+
+                <h3>
+                    📋 Mes participants sélectionnés
+
+                    <span
+                        class="badge-selection"
+                        id="nombre-selection"
+                    >
+                        0
+                    </span>
+                </h3>
+
+                <p class="section-description">
+                    Les participants ajoutés ici resteront disponibles
+                    sur ce téléphone, même après actualisation de la page.
+                </p>
+
+                <div id="liste-selection">
+
+                    <div class="selection-vide">
+                        Aucun participant sélectionné pour le moment.
+                    </div>
+
+                </div>
+
+            </div>
+
+            {# Retour à la page de la compétition #}
+        <a href="{{ path('app_participant_partie', {
+                jeton: partie.jetonDePartage
+            }) }}"
+            class="btn-retour"
+            data-turbo="false"
+        >
+            ← Retour à la compétition
+        </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // Identifiant unique de la sélection pour cette partie
+    const cleSelection = 'participants_selectionnes_{{ partie.id }}';
+
+    const champRecherche = document.getElementById('recherche-participant');
+    const resultatsRecherche = document.getElementById('resultats-recherche');
+
+    // Récupération des participants enregistrés dans le navigateur
+    function recupererSelection() {
+
+        try {
+            return JSON.parse(localStorage.getItem(cleSelection)) || [];
+        } catch (e) {
+            return [];
+        }
+
+    }
+
+    // Enregistrement de la sélection dans le navigateur
+    function enregistrerSelection(selection) {
+
+        localStorage.setItem(
+            cleSelection,
+            JSON.stringify(selection)
+        );
+
+    }
+
+    // Ajouter un participant
+    function ajouterParticipant(id) {
+
+        let selection = recupererSelection();
+
+        id = Number(id);
+
+        if (!selection.includes(id)) {
+            selection.push(id);
+            enregistrerSelection(selection);
+        }
+
+        champRecherche.value = '';
+        resultatsRecherche.style.display = 'none';
+
+        afficherSelection();
+
+    }
+
+    // Retirer un participant de la sélection
+    function retirerParticipant(id) {
+
+        let selection = recupererSelection();
+
+        selection = selection.filter(
+            participantId => participantId !== Number(id)
+        );
+
+        enregistrerSelection(selection);
+
+        afficherSelection();
+
+    }
+
+    // Rechercher les participants à partir du prénom
+    function rechercherParticipants() {
+
+        const recherche = champRecherche.value.trim().toLowerCase();
+
+        resultatsRecherche.innerHTML = '';
+
+        if (recherche.length === 0) {
+            resultatsRecherche.style.display = 'none';
+            return;
+        }
+
+        const participants = document.querySelectorAll(
+            '.donnee-participant'
+        );
+
+        const selection = recupererSelection();
+
+        let nombreResultats = 0;
+
+        participants.forEach(participant => {
+
+            const prenom = participant.dataset.prenom;
+            const id = Number(participant.dataset.id);
+
+            if (
+                prenom.includes(recherche) &&
+                !selection.includes(id)
+            ) {
+
+                nombreResultats++;
+
+                const ligne = document.createElement('div');
+                ligne.className = 'resultat-participant';
+
+                const nom = document.createElement('strong');
+                nom.textContent = participant.dataset.nom;
+
+                const informations = document.createElement('small');
+
+                informations.textContent =
+                    participant.dataset.categorie +
+                    ' · Cible de départ : ' +
+                    participant.dataset.cible;
+
+                ligne.appendChild(nom);
+                ligne.appendChild(informations);
+
+                ligne.addEventListener('click', function () {
+                    ajouterParticipant(id);
+                });
+
+                resultatsRecherche.appendChild(ligne);
+
+            }
+
+        });
+
+        if (nombreResultats === 0) {
+
+            const message = document.createElement('div');
+            message.className = 'aucun-resultat';
+            message.textContent = 'Aucun participant trouvé.';
+
+            resultatsRecherche.appendChild(message);
+
+        }
+
+        resultatsRecherche.style.display = 'block';
+
+    }
+
+    // Afficher les participants sélectionnés
+    function afficherSelection() {
+
+        const selection = recupererSelection();
+
+        const listeSelection = document.getElementById('liste-selection');
+        const compteur = document.getElementById('nombre-selection');
+
+        compteur.textContent = selection.length;
+
+        if (selection.length === 0) {
+
+            listeSelection.innerHTML = `
+                <div class="selection-vide">
+                    Aucun participant sélectionné pour le moment.
+                </div>
+            `;
+
+        } else {
+
+            listeSelection.innerHTML = '';
+
+            selection.forEach(id => {
+
+                const participant = document.querySelector(
+                    '.donnee-participant[data-id="' + id + '"]'
+                );
+
+                // Ignorer un participant qui n'existe plus
+                if (!participant) {
+                    return;
+                }
+
+                const ligne = document.createElement('div');
+                ligne.className = 'participant-item';
+
+                const blocInformations = document.createElement('div');
+
+                const nom = document.createElement('div');
+                nom.className = 'participant-nom';
+                nom.textContent = participant.dataset.nom;
+
+                const informations = document.createElement('div');
+                informations.className = 'participant-info';
+
+                informations.textContent =
+                    participant.dataset.categorie +
+                    ' · Cible de départ : ' +
+                    participant.dataset.cible;
+
+                blocInformations.appendChild(nom);
+                blocInformations.appendChild(informations);
+
+                const blocActions = document.createElement('div');
+                blocActions.style.display = 'flex';
+                blocActions.style.gap = '8px';
+                blocActions.style.flexWrap = 'wrap';
+
+                const lien = document.createElement('a');
+                lien.className = 'btn-saisir';
+                lien.textContent = 'Saisir mes scores';
+
+                lien.href = '{{ path('app_saisie_score_participant', {
+                    jeton: partie.jetonDePartage,
+                    participantId: 0
+                }) }}'.replace('/0/', '/' + id + '/');
+
+                const boutonRetirer = document.createElement('button');
+                boutonRetirer.type = 'button';
+                boutonRetirer.className = 'btn-retirer';
+                boutonRetirer.textContent = 'Retirer';
+
+                boutonRetirer.addEventListener('click', function () {
+                    retirerParticipant(id);
+                });
+
+                blocActions.appendChild(lien);
+                blocActions.appendChild(boutonRetirer);
+
+                ligne.appendChild(blocInformations);
+                ligne.appendChild(blocActions);
+
+                listeSelection.appendChild(ligne);
+
+            });
+
+        }
+
+    }
+
+    // Déclencher la recherche pendant la saisie
+    if (champRecherche) {
+
+        champRecherche.addEventListener(
+            'input',
+            rechercherParticipants
+        );
+
+        // Fermer la liste si on clique ailleurs
+        document.addEventListener('click', function (event) {
+
+            if (!event.target.closest('.recherche-participant')) {
+                resultatsRecherche.style.display = 'none';
+            }
+
+        });
+
+    }
+
+    // Restaurer la sélection au chargement de la page
+    afficherSelection();
+
+    // Restaurer la sélection lorsque l'on revient avec le navigateur
+    window.addEventListener('pageshow', function () {
+        afficherSelection();
+    });
+
+</script>
+
+{% endblock %}

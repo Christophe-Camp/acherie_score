@@ -1,45 +1,317 @@
-
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ partie.nom }}{% endblock %}
+{% block title %}{{ partie.nom }} - Archerie-score{% endblock %}
 
 {% block body %}
 
-<div class="container mt-5">
+<style>
+    body {
+        background: #f1f5f9;
+    }
 
-    <h1>{{ partie.nom }}</h1>
+    .page-participant {
+        min-height: 100vh;
+        padding: 35px 12px;
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
 
-    {% if partie.description %}
-        <p>{{ partie.description }}</p>
-    {% endif %}
+    .partie-card {
+        max-width: 750px;
+        margin: auto;
+        border: none;
+        border-radius: 24px;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 15px 45px rgba(15, 23, 42, 0.12);
+    }
 
-    <hr>
+    .partie-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 45px 25px;
+        text-align: center;
+    }
 
-    <p>
-        <strong>Nombre de cibles :</strong>
-        {{ partie.nombreDeCibles }}
-    </p>
+    .partie-icon {
+        width: 85px;
+        height: 85px;
+        margin: 0 auto 20px;
+        border-radius: 25px;
+        background: rgba(255,255,255,0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 45px;
+    }
 
-    <p>
-        <strong>Flèches par cible :</strong>
-        {{ partie.flechesParCible }}
-    </p>
+    .partie-header h1 {
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 12px;
+    }
 
-    <a href="{{ path('app_participant_inscription', {
-        jeton: partie.jetonDePartage
-    }) }}" class="btn btn-primary">
-        S'inscrire à cette partie
-    </a>
+    .partie-header p {
+        color: #cbd5e1;
+        margin: 0;
+        font-size: 16px;
+    }
+
+    .partie-body {
+        padding: 35px;
+    }
+
+    .partie-description {
+        color: #64748b;
+        line-height: 1.7;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .informations-partie {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .info-card {
+        padding: 22px 15px;
+        border-radius: 16px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        text-align: center;
+    }
+
+    .info-icon {
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .info-valeur {
+        font-size: 25px;
+        font-weight: 800;
+        color: #1e3a8a;
+    }
+
+    .info-label {
+        font-size: 13px;
+        color: #64748b;
+        font-weight: 600;
+        margin-top: 5px;
+    }
+
+    .partie-actions {
+        display: grid;
+        gap: 13px;
+    }
+
+    .btn-inscription {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        border: none;
+        color: white;
+        min-height: 58px;
+        border-radius: 14px;
+        font-size: 17px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        box-shadow: 0 6px 15px rgba(234, 88, 12, 0.25);
+        transition: all 0.2s ease;
+    }
+
+    .btn-inscription:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 9px 20px rgba(234, 88, 12, 0.3);
+    }
+
+    .btn-classement {
+        background: #15803d;
+        border: none;
+        color: white;
+        min-height: 55px;
+        border-radius: 14px;
+        font-size: 16px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-classement:hover {
+        background: #166534;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .partie-footer {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 12px;
+        padding-top: 25px;
+    }
+
+    @media (max-width: 576px) {
+        .page-participant {
+            padding: 15px 10px;
+        }
+
+        .partie-card {
+            border-radius: 18px;
+        }
+
+        .partie-header {
+            padding: 35px 18px;
+        }
+
+        .partie-header h1 {
+            font-size: 25px;
+        }
+
+        .partie-body {
+            padding: 25px 18px;
+        }
+
+        .info-card {
+            padding: 18px 10px;
+        }
+
+        .info-valeur {
+            font-size: 22px;
+        }
+    }
+</style>
+
+<div class="page-participant">
+
+    <div class="partie-card">
+
+        {# En-tête de la partie #}
+        <div class="partie-header">
+
+            <div class="partie-icon">
+                🏹
+            </div>
+
+            <h1>{{ partie.nom }}</h1>
+
+            <p>
+                Bienvenue sur l'espace participant
+                d'Archerie-score.
+            </p>
+
+        </div>
+
+        {# Informations de la partie #}
+        <div class="partie-body">
+
+            {% if partie.description %}
+                <div class="partie-description">
+                    {{ partie.description }}
+                </div>
+            {% else %}
+                <div class="partie-description">
+                    Prépare ton équipement et rejoins cette compétition !
+                </div>
+            {% endif %}
+
+            <h2 class="h5 fw-bold text-center mb-4">
+                Informations de la compétition
+            </h2>
+
+            <div class="informations-partie">
+
+                <div class="info-card">
+                    <div class="info-icon">🎯</div>
+
+                    <div class="info-valeur">
+                        {{ partie.nombreDeCibles }}
+                    </div>
+
+                    <div class="info-label">
+                        Cibles
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon">🏹</div>
+
+                    <div class="info-valeur">
+                        {{ partie.flechesParCible }}
+                    </div>
+
+                    <div class="info-label">
+                        Flèches par cible
+                    </div>
+                </div>
+
+            </div>
+
+            
+            {# Actions disponibles selon le statut de la partie #}
+            <div class="partie-actions">
+
+                {# Si la partie est ouverte : inscription possible #}
+                {% if partie.statu == 'ouverte' %}
+
+                    <a href="{{ path('app_participant_inscription', {
+                        jeton: partie.jetonDePartage
+                    }) }}" class="btn-inscription">
+
+                        📝 S'inscrire à cette partie
+
+                    </a>
+
+                {% endif %}
+
+                {# Si la partie est en cours : saisie des scores et classement #}
+                {% if partie.statu == 'en_cours' %}
+
+                    <a  href="{{ path('app_saisie_score', {
+                            jeton: partie.jetonDePartage
+                        }) }}"
+                        class="btn-inscription"
+                        data-turbo="false"
+                    >
+                        🏹 Accéder à la saisie des scores
+                    </a>
+
+                    <a href="{{ path('app_classement', {
+                        jeton: partie.jetonDePartage
+                    }) }}" class="btn-classement">
+
+                        🏆 Voir le classement provisoire
+
+                    </a>
+
+                {% endif %}
+
+                {# Si la partie est terminée #}
+                {% if partie.statu == 'terminee' %}
+
+                    <div class="alert alert-secondary text-center mb-0">
+                        🏁 Cette compétition est terminée.
+                        Les inscriptions et la saisie des scores sont fermées.
+                    </div>
+
+                {% endif %}
+
+            </div>
 
 
-    {% if partie.statu == 'en_cours' %}
-        <a href="{{ path('app_classement', {
-            jeton: partie.jetonDePartage
-        }) }}" class="btn btn-success ms-2">
-            Voir le classement provisoire
-        </a>
-    {% endif %}
+            <div class="partie-footer">
+                ARCHERIE-SCORE · APPLICATION DE GESTION DES SCORES
+            </div>
 
+        </div>
+
+    </div>
 
 </div>
 

@@ -1,0 +1,599 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Scores de {{ participant.prenom }}{% endblock %}
+
+{% block body %}
+
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
+
+    .page-scores {
+        max-width: 950px;
+        margin: 35px auto;
+        padding: 0 15px;
+    }
+
+    .scores-card {
+        background: white;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    /* En-tête */
+    .scores-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 30px 25px;
+        text-align: center;
+    }
+
+    .scores-header .icone {
+        font-size: 42px;
+        margin-bottom: 10px;
+    }
+
+    .scores-header h1 {
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .scores-header p {
+        color: #dbeafe;
+        margin-bottom: 0;
+    }
+
+    .scores-content {
+        padding: 30px;
+    }
+
+    /* Informations du participant */
+    .participant-card {
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .participant-card h3 {
+        color: #1e3a8a;
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+
+    .participant-infos {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .participant-info {
+        background: white;
+        padding: 13px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .participant-info span {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .participant-info strong {
+        color: #0f172a;
+        font-size: 16px;
+    }
+
+    /* Bouton correction */
+    .btn-correction {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 55px;
+        margin-bottom: 30px;
+        padding: 12px 18px;
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        text-decoration: none;
+        border-radius: 13px;
+        font-weight: 700;
+        text-align: center;
+        transition: 0.3s ease;
+    }
+
+    .btn-correction:hover {
+        background: linear-gradient(135deg, #ea580c, #c2410c);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Titre de la cible */
+    .cible-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 18px;
+        overflow: hidden;
+        margin-top: 20px;
+    }
+
+    .cible-header {
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+        padding: 18px 22px;
+    }
+
+    .cible-header h2 {
+        font-size: 23px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .cible-content {
+        padding: 25px;
+    }
+
+    .grille-info {
+        background: #f8fafc;
+        border-left: 4px solid #2563eb;
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        color: #334155;
+    }
+
+    /* Cartes des flèches */
+    .fleche-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 18px;
+        margin-bottom: 18px;
+    }
+
+    .fleche-titre {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .fleche-titre h4 {
+        font-size: 18px;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .badge-score {
+        background: #dcfce7;
+        color: #166534;
+        border-radius: 20px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .badge-attente {
+        background: #e2e8f0;
+        color: #475569;
+        border-radius: 20px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    /* Choix des valeurs */
+    .valeurs-notation {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+        gap: 12px;
+    }
+
+    .form-valeur {
+        margin: 0;
+    }
+
+    .btn-valeur {
+        width: 100%;
+        min-height: 125px;
+        border-radius: 13px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        transition: 0.2s ease;
+    }
+
+    .btn-valeur:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 12px rgba(15, 23, 42, 0.12);
+    }
+
+    .pastille-couleur {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 2px solid rgba(15, 23, 42, 0.15);
+        margin-bottom: 5px;
+    }
+
+    .btn-valeur strong {
+        font-size: 14px;
+    }
+
+    .btn-valeur small {
+        font-size: 12px;
+    }
+
+    /* Validation */
+    .validation-zone {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 15px;
+        padding: 22px;
+        margin-top: 25px;
+        text-align: center;
+    }
+
+    .validation-zone h4 {
+        color: #166534;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .btn-valider {
+        width: 100%;
+        min-height: 55px;
+        background: linear-gradient(135deg, #16a34a, #15803d);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 13px 20px;
+        font-size: 16px;
+        font-weight: 800;
+        transition: 0.3s ease;
+    }
+
+    .btn-valider:hover {
+        background: linear-gradient(135deg, #15803d, #166534);
+        transform: translateY(-2px);
+    }
+
+    /* Retour */
+    .btn-retour {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 55px;
+        margin-top: 25px;
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+        text-decoration: none;
+        border-radius: 13px;
+        font-weight: 700;
+        transition: 0.3s ease;
+    }
+
+    .btn-retour:hover {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .message-info {
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .page-scores {
+            margin: 15px auto;
+        }
+
+        .scores-header {
+            padding: 25px 15px;
+        }
+
+        .scores-content {
+            padding: 18px 14px;
+        }
+
+        .participant-infos {
+            grid-template-columns: 1fr;
+        }
+
+        .cible-content {
+            padding: 16px 12px;
+        }
+
+        .fleche-card {
+            padding: 14px;
+        }
+
+        .fleche-titre {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .valeurs-notation {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .btn-valeur {
+            min-height: 115px;
+        }
+    }
+</style>
+
+<div class="page-scores">
+
+    <div class="scores-card">
+
+        {# En-tête #}
+        <div class="scores-header">
+
+            <div class="icone">🏹</div>
+
+            <h1>Feuille de scores</h1>
+
+            <p>{{ partie.nom }}</p>
+
+        </div>
+
+        <div class="scores-content">
+
+            {# Informations du participant #}
+            <div class="participant-card">
+
+                <h3>👤 Informations du participant</h3>
+
+                <div class="participant-infos">
+
+                    <div class="participant-info">
+                        <span>Participant</span>
+                        <strong>{{ participant.prenom }}</strong>
+                    </div>
+
+                    <div class="participant-info">
+                        <span>Catégorie</span>
+                        <strong>{{ participant.categorie|capitalize }}</strong>
+                    </div>
+
+                    <div class="participant-info">
+                        <span>Cible de départ</span>
+                        <strong>{{ participant.cibleDepart }}</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            {# Accès aux cibles validées et correction #}
+            <a
+                href="{{ path('app_saisie_score_cibles_validees', {
+                    jeton: partie.jetonDePartage,
+                    participantId: participant.id
+                }) }}"
+                class="btn-correction"
+                data-turbo="false"
+            >
+                ✏️ Voir mes cibles validées et corriger mes scores
+            </a>
+
+            {# Cible actuelle #}
+            <div class="cible-card">
+
+                <div class="cible-header">
+
+                    <h2>🎯 Cible {{ cibleActuelle.numero }}</h2>
+
+                </div>
+
+                <div class="cible-content">
+
+                    {% if cibleActuelle.grilleDeNotation %}
+
+                        <div class="grille-info">
+                            <strong>Grille de notation :</strong>
+                            {{ cibleActuelle.grilleDeNotation.nom }}
+                        </div>
+
+                        {% if valeursNotation is not empty %}
+
+                            {# Afficher une ligne pour chaque flèche #}
+                            {% for numeroFleche in 1..partie.flechesParCible %}
+
+                                {# Récupérer le score déjà enregistré #}
+                                {% set scoreActuel = scoresParFleche[numeroFleche] ?? null %}
+
+                                <div class="fleche-card">
+
+                                    <div class="fleche-titre">
+
+                                        <h4>
+                                            🏹 Flèche {{ numeroFleche }}
+                                        </h4>
+
+                                        {% if scoreActuel %}
+
+                                            <span class="badge-score">
+                                                ✓ {{ scoreActuel.point }} points enregistrés
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="badge-attente">
+                                                En attente
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                    <div class="valeurs-notation">
+
+                                        {# Afficher les valeurs de notation #}
+                                        {% for valeur in valeursNotation %}
+
+                                            {# Vérifier si cette valeur est sélectionnée #}
+                                            {% set estSelectionnee = scoreActuel and scoreActuel.valeurDeNotation.id == valeur.id %}
+
+                                            <form
+                                                method="POST"
+                                                action="{{ path('app_saisie_score_enregistrer', {
+                                                    jeton: partie.jetonDePartage,
+                                                    participantId: participant.id
+                                                }) }}"
+                                                class="form-valeur"
+                                            >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="cible_id"
+                                                    value="{{ cibleActuelle.id }}"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="numero_fleche"
+                                                    value="{{ numeroFleche }}"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="valeur_id"
+                                                    value="{{ valeur.id }}"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="_token"
+                                                    value="{{ csrf_token(
+                                                        'saisie_score_' ~ participant.id ~ '_' ~ cibleActuelle.id ~ '_' ~ numeroFleche
+                                                    ) }}"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-valeur {{ estSelectionnee ? 'btn-success' : 'btn-outline-secondary' }}"
+                                                >
+
+                                                    <div
+                                                        class="pastille-couleur"
+                                                        style="background-color: {{ valeur.couleur }};"
+                                                    ></div>
+
+                                                    <strong>{{ valeur.label }}</strong>
+
+                                                    <small>{{ valeur.points }} points</small>
+
+                                                    {% if estSelectionnee %}
+                                                        <small>✓ Sélectionné</small>
+                                                    {% endif %}
+
+                                                </button>
+
+                                            </form>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                            {# Validation lorsque toutes les flèches sont saisies #}
+                            {% if toutesFlechesSaisies %}
+
+                                <div class="validation-zone">
+
+                                    <h4>✓ Toutes les flèches sont renseignées !</h4>
+
+                                    <p>
+                                        Tu peux maintenant valider cette cible
+                                        pour passer à la suivante.
+                                    </p>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ path('app_saisie_score_valider_cible', {
+                                            jeton: partie.jetonDePartage,
+                                            participantId: participant.id
+                                        }) }}"
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="cible_id"
+                                            value="{{ cibleActuelle.id }}"
+                                        >
+
+                                        <input
+                                            type="hidden"
+                                            name="_token"
+                                            value="{{ csrf_token(
+                                                'valider_cible_' ~ participant.id ~ '_' ~ cibleActuelle.id
+                                            ) }}"
+                                        >
+
+                                        <button type="submit" class="btn-valider">
+                                            ✓ Valider la cible {{ cibleActuelle.numero }}
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            {% endif %}
+
+                        {% else %}
+
+                            <div class="alert alert-warning message-info">
+                                Cette grille ne contient aucune valeur de notation.
+                            </div>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="alert alert-warning message-info">
+                            Aucune grille de notation n'a été attribuée à cette cible.
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {# Retour à la liste des participants sélectionnés #}
+            <a
+                href="{{ path('app_saisie_score', {
+                    jeton: partie.jetonDePartage
+                }) }}"
+                class="btn-retour"
+                data-turbo="false"
+            >
+                ← Retour aux participants
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

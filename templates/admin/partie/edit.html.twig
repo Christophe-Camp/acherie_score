@@ -1,29 +1,298 @@
-
 {% extends 'base.html.twig' %}
 
 {% block title %}Modifier une partie{% endblock %}
 
 {% block body %}
-    <div class="container mt-5">
 
-        <h1 class="mb-4">Modifier la partie : {{ partie.nom }}</h1>
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
 
-        {{ form_start(form) }}
+    .page-container {
+        max-width: 950px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
 
-            {{ form_row(form.nom) }}
-            {{ form_row(form.description) }}
-            {{ form_row(form.nombreDeCibles) }}
-            {{ form_row(form.flechesParCible) }}
+    /* En-tête */
+    .page-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 35px;
+        border-radius: 22px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+    }
 
-            <button type="submit" class="btn btn-warning mt-3">
-                Enregistrer les modifications
-            </button>
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+    }
 
-            <a href="{{ path('admin_partie_index') }}" class="btn btn-secondary mt-3">
-                Annuler
+    .header-icon {
+        font-size: 38px;
+        margin-bottom: 10px;
+    }
+
+    .page-header h1 {
+        font-size: 30px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .page-header p {
+        color: #cbd5e1;
+        margin: 0;
+    }
+
+    .btn-deconnexion {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 45px;
+        padding: 10px 16px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 12px;
+        color: white;
+        text-decoration: none;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: 0.3s ease;
+    }
+
+    .btn-deconnexion:hover {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Carte du formulaire */
+    .creation-card {
+        background: white;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, 0.07);
+    }
+
+    .creation-card h2 {
+        color: #0f172a;
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .creation-description {
+        color: #64748b;
+        margin-bottom: 30px;
+    }
+
+    /* Champs du formulaire */
+    .creation-content .mb-4 {
+        margin-bottom: 25px !important;
+    }
+
+    .creation-content label {
+        display: block;
+        color: #0f172a;
+        font-weight: 800;
+        font-size: 15px;
+        margin-bottom: 10px;
+    }
+
+    .creation-content .form-control {
+        display: block;
+        width: 100%;
+        min-height: 55px;
+        padding: 14px 17px;
+        background: #fff;
+        border: 2px solid #e2e8f0;
+        border-radius: 13px;
+        color: #0f172a;
+        font-size: 15px;
+        box-shadow: 0 2px 5px rgba(15, 23, 42, .03);
+        transition: all .25s ease;
+    }
+
+    .creation-content .form-control::placeholder {
+        color: #94a3b8;
+        font-size: 14px;
+    }
+
+    .creation-content .form-control:focus {
+        background: #fff;
+        border-color: #2563eb;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+    }
+
+    .creation-content textarea.form-control {
+        min-height: 140px;
+        resize: vertical;
+    }
+
+    .creation-content input[type="number"] {
+        max-width: 100%;
+    }
+
+    .creation-content .invalid-feedback {
+        font-weight: 600;
+        margin-top: 7px;
+    }
+
+    /* Boutons */
+    .form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .btn-enregistrer,
+    .btn-retour {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        padding: 13px 22px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 800;
+        text-decoration: none;
+        transition: 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-enregistrer {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+    }
+
+    .btn-enregistrer:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(234, 88, 12, 0.3);
+    }
+
+    .btn-retour {
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+    }
+
+    .btn-retour:hover {
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 650px) {
+        .page-container {
+            padding: 20px 12px;
+        }
+
+        .page-header {
+            padding: 25px 20px;
+        }
+
+        .header-top {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-deconnexion {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .page-header h1 {
+            font-size: 25px;
+        }
+
+        .creation-card {
+            padding: 22px 18px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn-enregistrer,
+        .btn-retour {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="page-container">
+
+    {# En-tête de la page #}
+    <div class="page-header">
+
+        <div class="header-top">
+
+            <div>
+                <div class="header-icon">🏹</div>
+
+                <h1>Modifier une partie</h1>
+
+                <p>
+                    Modifiez les informations de votre compétition :
+                    <strong>{{ partie.nom }}</strong>
+                </p>
+            </div>
+
+            <a href="{{ path('app_logout') }}" class="btn-deconnexion">
+                🚪 Déconnexion
             </a>
 
-        {{ form_end(form) }}
+        </div>
 
     </div>
+
+    {# Formulaire de modification #}
+    <div class="creation-card">
+
+        <h2>✏️ Informations de la compétition</h2>
+
+        <p class="creation-description">
+            Modifiez les informations ci-dessous puis enregistrez vos changements.
+        </p>
+
+        <div class="creation-content">
+
+            {{ form_start(form) }}
+
+                {{ form_row(form.nom) }}
+
+                {{ form_row(form.description) }}
+
+                {{ form_row(form.nombreDeCibles) }}
+
+                {{ form_row(form.flechesParCible) }}
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn-enregistrer">
+                        💾 Enregistrer les modifications
+                    </button>
+
+                    <a href="{{ path('admin_partie_index') }}" class="btn-retour">
+                        ← Retour aux compétitions
+                    </a>
+
+                </div>
+
+            {{ form_end(form) }}
+
+        </div>
+
+    </div>
+
+</div>
+
 {% endblock %}

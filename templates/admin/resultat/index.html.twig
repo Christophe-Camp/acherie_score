@@ -5,137 +5,522 @@
 
 {% block body %}
 
-<div class="container mt-5">
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
 
-    <h1 class="mb-2">Résultats définitifs</h1>
-    <h2 class="h4 text-muted mb-4">{{ partie.nom }}</h2>
+    .page-container {
+        max-width: 1250px;
+        margin: 40px auto;
+        padding: 0 15px;
+    }
 
-    {% set titres = {
-        'general': 'Général',
-        'adultes': 'Adultes',
-        'enfants': 'Enfants',
-        'hommes': 'Hommes adultes',
-        'femmes': 'Femmes adultes',
-        'garcons': 'Garçons',
-        'filles': 'Filles'
-    } %}
+    .page-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    }
 
-    {# Boutons de sélection des classements #}
-    <ul class="nav nav-tabs mb-4">
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
 
-        {% for cle, titre in titres %}
+    .header-title {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
 
-            <li class="nav-item">
+    .header-icon {
+        font-size: 2.5rem;
+    }
+
+    .page-header h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .page-header p {
+        margin: 10px 0 0;
+        color: #dbeafe;
+    }
+
+    .btn-deconnexion {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        padding: 9px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .btn-deconnexion:hover {
+        background: white;
+        color: #1e3a8a;
+    }
+
+    .content-card {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+        margin-bottom: 25px;
+    }
+
+    .partie-info {
+        background: #eff6ff;
+        border-left: 4px solid #2563eb;
+        padding: 15px 18px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+    }
+
+    .partie-info strong {
+        color: #1e3a8a;
+    }
+
+    .section-title {
+        color: #1e3a8a;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    /* Onglets des classements */
+    .classement-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        border-bottom: 2px solid #dbeafe;
+        padding-bottom: 12px;
+        margin-bottom: 25px;
+    }
+
+    .classement-tab {
+        border: none;
+        background: #eff6ff;
+        color: #1e3a8a;
+        padding: 11px 17px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .classement-tab:hover {
+        background: #dbeafe;
+    }
+
+    .classement-tab.active {
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+        box-shadow: 0 4px 10px rgba(30, 58, 138, 0.2);
+    }
+
+    .classement-contenu {
+        animation: apparition 0.25s ease;
+    }
+
+    @keyframes apparition {
+        from {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .classement-titre {
+        color: #1e3a8a;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    /* Tableau */
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .table {
+        vertical-align: middle;
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        background: #eff6ff;
+        color: #1e3a8a;
+        border-bottom: 2px solid #bfdbfe;
+        white-space: nowrap;
+        padding: 15px;
+    }
+
+    .table tbody td {
+        padding: 15px;
+    }
+
+    .table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .table tbody tr.premier {
+        background: #fef3c7;
+    }
+
+    .table tbody tr.deuxieme {
+        background: #f1f5f9;
+    }
+
+    .table tbody tr.troisieme {
+        background: #ffedd5;
+    }
+
+    .rang {
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .participant-link {
+        color: #1e3a8a;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .participant-link:hover {
+        color: #f97316;
+        text-decoration: underline;
+    }
+
+    .badge-statut {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .badge-actif {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .badge-retire {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .badge-points {
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-weight: 700;
+    }
+
+    .empty-message {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        padding: 25px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .footer-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        border: none;
+        transition: 0.2s;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.05);
+    }
+
+    .btn-blue {
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+    }
+
+    .btn-blue:hover {
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            padding: 22px;
+        }
+
+        .content-card {
+            padding: 20px;
+        }
+
+        .page-header h1 {
+            font-size: 1.4rem;
+        }
+
+        .classement-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .classement-tab {
+            width: 100%;
+        }
+
+        .footer-actions {
+            flex-direction: column;
+        }
+
+        .btn-action {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="page-container">
+
+    {# En-tête de la page #}
+    <div class="page-header">
+
+        <div class="header-top">
+
+            <div class="header-title">
+                <div class="header-icon">🏆</div>
+
+                <div>
+                    <h1>Résultats définitifs</h1>
+                    <p>Classements et résultats de la compétition</p>
+                </div>
+            </div>
+
+            <a href="{{ path('app_logout') }}" class="btn-deconnexion">
+                🚪 Déconnexion
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="content-card">
+
+        {# Informations de la partie #}
+        <div class="partie-info">
+            <strong>🏹 Compétition :</strong>
+            {{ partie.nom }}
+        </div>
+
+        {% set titres = {
+            'general': 'Général',
+            'adultes': 'Adultes',
+            'enfants': 'Enfants',
+            'hommes': 'Hommes adultes',
+            'femmes': 'Femmes adultes',
+            'garcons': 'Garçons',
+            'filles': 'Filles'
+        } %}
+
+        {# Boutons de sélection des classements #}
+        <h2 class="h4 section-title">
+            📊 Choisir un classement
+        </h2>
+
+        <div class="classement-tabs">
+
+            {% for cle, titre in titres %}
 
                 <button
-                    class="nav-link {{ loop.first ? 'active' : '' }}"
+                    class="classement-tab {{ loop.first ? 'active' : '' }}"
                     type="button"
                     onclick="afficherClassement('{{ cle }}', this)"
                 >
                     {{ titre }}
                 </button>
 
-            </li>
-
-        {% endfor %}
-
-    </ul>
-
-    {# Affichage des classements #}
-    {% for cle, titre in titres %}
-
-        <div
-            id="classement-{{ cle }}"
-            class="classement-contenu"
-            {% if not loop.first %}style="display: none;"{% endif %}
-        >
-
-            <h3 class="h5 mb-3">{{ titre }}</h3>
-
-            {% if classements[cle] is empty %}
-
-                <div class="alert alert-info">
-                    Aucun participant dans ce classement.
-                </div>
-
-            {% else %}
-
-                <div class="table-responsive">
-
-                    <table class="table table-striped table-hover align-middle">
-
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Rang</th>
-                                <th>Prénom</th>
-                                <th>Catégorie</th>
-                                <th>Sexe</th>
-                                <th>Cibles validées</th>
-                                <th>Total des points</th>
-                                <th>Statut</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            
-                            {% for participant in classements[cle] %}
-
-                                <tr class="
-                                    {% if participant.rang == 1 %}table-warning
-                                    {% elseif participant.rang == 2 %}table-secondary
-                                    {% elseif participant.rang == 3 %}table-info
-                                    {% endif %}
-                                ">
-
-                                    <td>
-                                        {% if participant.rang == 1 %}
-                                            🥇 <strong>1er</strong>
-                                        {% elseif participant.rang == 2 %}
-                                            🥈 <strong>2e</strong>
-                                        {% elseif participant.rang == 3 %}
-                                            🥉 <strong>3e</strong>
-                                        {% else %}
-                                            {{ participant.rang }}
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        <a
-                                            href="{{ path('admin_partie_resultats_participant', {
-                                                id: partie.id,
-                                                participantId: participant.participantId
-                                            }) }}"
-                                            class="text-decoration-none fw-bold"
-                                        >
-                                            {{ participant.prenom }}
-                                        </a>
-                                    </td>
-                                    <td>{{ participant.categorie|capitalize }}</td>
-                                    <td>{{ participant.sex|capitalize }}</td>
-                                    <td>{{ participant.nombreCiblesValidees }}</td>
-                                    <td><strong>{{ participant.totalPoints }}</strong></td>
-                                    <td>
-                                        {% if participant.statu == 'retire' %}
-                                            <span class="badge bg-secondary">Retiré</span>
-                                        {% else %}
-                                            <span class="badge bg-success">Actif</span>
-                                        {% endif %}
-                                    </td>
-                                </tr>
-
-                            {% endfor %}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            {% endif %}
+            {% endfor %}
 
         </div>
 
-    {% endfor %}
+        {# Affichage des classements #}
+        {% for cle, titre in titres %}
+
+            <div
+                id="classement-{{ cle }}"
+                class="classement-contenu"
+                {% if not loop.first %}style="display: none;"{% endif %}
+            >
+
+                <h3 class="h5 classement-titre">
+                    🏅 Classement {{ titre }}
+                </h3>
+
+                {% if classements[cle] is empty %}
+
+                    <div class="empty-message">
+                        <h5>Aucun participant</h5>
+                        <p class="mb-0">
+                            Aucun participant dans ce classement.
+                        </p>
+                    </div>
+
+                {% else %}
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover">
+
+                            <thead>
+                                <tr>
+                                    <th>Rang</th>
+                                    <th>Prénom</th>
+                                    <th>Catégorie</th>
+                                    <th>Sexe</th>
+                                    <th>Cibles validées</th>
+                                    <th>Total des points</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for participant in classements[cle] %}
+
+                                    <tr class="
+                                        {% if participant.rang == 1 %}premier
+                                        {% elseif participant.rang == 2 %}deuxieme
+                                        {% elseif participant.rang == 3 %}troisieme
+                                        {% endif %}
+                                    ">
+
+                                        {# Rang et médaille #}
+                                        <td class="rang">
+
+                                            {% if participant.rang == 1 %}
+                                                🥇 1er
+                                            {% elseif participant.rang == 2 %}
+                                                🥈 2e
+                                            {% elseif participant.rang == 3 %}
+                                                🥉 3e
+                                            {% else %}
+                                                {{ participant.rang }}
+                                            {% endif %}
+
+                                        </td>
+
+                                        {# Lien vers les résultats détaillés #}
+                                        <td>
+                                            <a
+                                                href="{{ path('admin_partie_resultats_participant', {
+                                                    id: partie.id,
+                                                    participantId: participant.participantId
+                                                }) }}"
+                                                class="participant-link"
+                                            >
+                                                {{ participant.prenom }}
+                                            </a>
+                                        </td>
+
+                                        <td>
+                                            {{ participant.categorie|capitalize }}
+                                        </td>
+
+                                        <td>
+                                            {{ participant.sex|capitalize }}
+                                        </td>
+
+                                        <td>
+                                            {{ participant.nombreCiblesValidees }}
+                                        </td>
+
+                                        <td>
+                                            <span class="badge-points">
+                                                {{ participant.totalPoints }} pts
+                                            </span>
+                                        </td>
+
+                                        {# Statut du participant #}
+                                        <td>
+
+                                            {% if participant.statu == 'retire' %}
+
+                                                <span class="badge-statut badge-retire">
+                                                    Retiré
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="badge-statut badge-actif">
+                                                    Actif
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <p class="text-muted small mt-3 mb-0">
+                        Clique sur le prénom d'un participant pour consulter le détail de ses scores.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+        {# Boutons de navigation #}
+        <div class="footer-actions">
+
+            <a href="{{ path('admin_partie_show', {id: partie.id}) }}"
+               class="btn-action btn-blue">
+                ← Retour à la partie
+            </a>
+
+            <a href="{{ path('admin_partie_index') }}"
+               class="btn-action btn-blue">
+                📋 Retour aux compétitions
+            </a>
+
+        </div>
+
+    </div>
 
 </div>
 
@@ -152,7 +537,7 @@
         document.getElementById('classement-' + cle).style.display = 'block';
 
         // Retirer la classe active de tous les boutons
-        document.querySelectorAll('.nav-tabs .nav-link').forEach(element => {
+        document.querySelectorAll('.classement-tab').forEach(element => {
             element.classList.remove('active');
         });
 

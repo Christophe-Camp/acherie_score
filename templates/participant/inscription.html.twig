@@ -1,61 +1,364 @@
-
 {% extends 'base.html.twig' %}
 
 {% block title %}Inscription - {{ partie.nom }}{% endblock %}
 
 {% block body %}
 
-<div class="container mt-5">
+<style>
+    body {
+        background: #f1f5f9;
+    }
 
-    <div class="row justify-content-center">
-        <div class="col-md-7 col-lg-6">
+    .inscription-page {
+        min-height: 100vh;
+        padding: 35px 12px;
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
 
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
+    .inscription-card {
+        max-width: 550px;
+        margin: auto;
+        border: none;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 15px 45px rgba(15, 23, 42, 0.12);
+    }
 
-                    <h1 class="h3 mb-2">Inscription</h1>
+    .inscription-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 35px 25px;
+        text-align: center;
+    }
 
-                    <p class="text-muted">
-                        Partie : <strong>{{ partie.nom }}</strong>
-                    </p>
+    .inscription-icon {
+        width: 75px;
+        height: 75px;
+        margin: 0 auto 15px;
+        border-radius: 22px;
+        background: rgba(255,255,255,0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 38px;
+    }
 
-                    <hr>
+    .inscription-header h1 {
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
 
-                    <p>
-                        Renseigne les informations du participant
-                        pour rejoindre cette partie.
-                    </p>
+    .inscription-header p {
+        color: #cbd5e1;
+        margin: 0;
+    }
 
-                    {{ form_start(form) }}
+    .partie-badge {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 9px 18px;
+        border-radius: 30px;
+        background: rgba(255,255,255,0.12);
+        color: white;
+        font-size: 14px;
+    }
 
-                        {{ form_row(form.prenom) }}
+    .inscription-body {
+        padding: 30px;
+        background: white;
+    }
 
-                        {{ form_row(form.sex) }}
+    .form-label {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 9px;
+    }
 
-                        {{ form_row(form.categorie) }}
+    .form-control {
+        min-height: 53px;
+        border: 1px solid #dbe3ee;
+        border-radius: 12px;
+        background-color: #f8fafc;
+        padding: 12px 15px;
+        font-size: 16px;
+        transition: all 0.2s ease;
+    }
 
-                        {{ form_row(form.cibleDepart) }}
+    .form-control:focus {
+        background-color: white;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
 
-                        <div class="d-flex justify-content-between mt-4">
+    .champ-formulaire {
+        margin-bottom: 23px;
+    }
 
-                            <a href="{{ path('app_participant_partie', {
-                                jeton: partie.jetonDePartage
-                            }) }}" class="btn btn-secondary">
-                                Retour
-                            </a>
+    /* Conteneur des cartes de choix */
+    .choix-cartes {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
 
-                            <button type="submit" class="btn btn-primary">
-                                Valider mon inscription
-                            </button>
+    /* Conteneur de chaque bouton radio */
+    .choix-cartes .form-check {
+        margin: 0;
+        padding: 0;
+        position: relative;
+        min-height: 65px;
+    }
 
-                        </div>
+    /* Cacher le bouton radio classique */
+    .choix-cartes .form-check input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+    }
 
-                    {{ form_end(form) }}
+    /* Apparence de la carte */
+    .choix-cartes .form-check label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 65px;
+        padding: 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 14px;
+        background: #f8fafc;
+        color: #334155;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
 
-                </div>
+    /* Carte sélectionnée */
+    .choix-cartes .form-check input:checked + label {
+        border-color: #f97316;
+        background: #fff7ed;
+        color: #c2410c;
+        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.12);
+    }
+
+    /* Survol */
+    .choix-cartes .form-check label:hover {
+        border-color: #f97316;
+    }
+
+    /* Focus clavier */
+    .choix-cartes .form-check input:focus-visible + label {
+        outline: 3px solid rgba(37, 99, 235, 0.3);
+        outline-offset: 3px;
+    }
+
+    /* Bouton d'inscription */
+    .btn-inscription {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        border: none;
+        color: white;
+        min-height: 55px;
+        border-radius: 13px;
+        font-size: 16px;
+        font-weight: 800;
+        box-shadow: 0 6px 15px rgba(234, 88, 12, 0.25);
+        transition: all 0.2s ease;
+    }
+
+    .btn-inscription:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 9px 20px rgba(234, 88, 12, 0.3);
+    }
+
+    /* Bouton retour */
+    .btn-retour {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 55px;
+        padding: 12px 25px;
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+        font-weight: 700;
+        font-size: 15px;
+        text-decoration: none;
+        border: 2px solid transparent;
+        border-radius: 13px;
+        box-shadow: 0 5px 12px rgba(15, 23, 42, 0.20);
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .btn-retour:hover {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 18px rgba(249, 115, 22, 0.30);
+    }
+
+    .inscription-footer {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 12px;
+        padding-top: 22px;
+    }
+
+    /* Adaptation téléphone */
+    @media (max-width: 576px) {
+        .inscription-page {
+            padding: 15px 10px;
+        }
+
+        .inscription-card {
+            border-radius: 18px;
+        }
+
+        .inscription-header {
+            padding: 28px 18px;
+        }
+
+        .inscription-header h1 {
+            font-size: 24px;
+        }
+
+        .inscription-body {
+            padding: 23px 18px;
+        }
+    }
+</style>
+
+<div class="inscription-page">
+
+    <div class="inscription-card">
+
+        {# En-tête #}
+        <div class="inscription-header">
+
+            <div class="inscription-icon">
+                🏹
+            </div>
+
+            <h1>Rejoins la compétition</h1>
+
+            <p>Inscris-toi pour participer à la partie.</p>
+
+            <div class="partie-badge">
+                🏆 {{ partie.nom }}
             </div>
 
         </div>
+
+        {# Corps du formulaire #}
+        <div class="inscription-body">
+
+            <div class="mb-4">
+                <h2 class="h5 fw-bold text-dark mb-2">
+                    Tes informations
+                </h2>
+
+                <p class="text-muted small mb-0">
+                    Complète les informations ci-dessous pour commencer.
+                </p>
+            </div>
+
+            {{ form_start(form) }}
+
+                {# Prénom #}
+                <div class="champ-formulaire">
+
+                    {{ form_label(form.prenom) }}
+
+                    {{ form_widget(form.prenom, {
+                        attr: {
+                            class: 'form-control',
+                            placeholder: 'Entre ton prénom',
+                            autocomplete: 'given-name'
+                        }
+                    }) }}
+
+                    {{ form_errors(form.prenom) }}
+
+                </div>
+
+                {# Sexe #}
+                <div class="champ-formulaire">
+
+                    {{ form_label(form.sex) }}
+
+                    <div class="choix-cartes">
+                        {{ form_widget(form.sex) }}
+                    </div>
+
+                    {{ form_errors(form.sex) }}
+
+                </div>
+
+                {# Catégorie #}
+                <div class="champ-formulaire">
+
+                    {{ form_label(form.categorie) }}
+
+                    <div class="choix-cartes">
+                        {{ form_widget(form.categorie) }}
+                    </div>
+
+                    {{ form_errors(form.categorie) }}
+
+                </div>
+
+                {# Cible de départ #}
+                <div class="champ-formulaire">
+
+                    {{ form_label(form.cibleDepart) }}
+
+                    {{ form_widget(form.cibleDepart, {
+                        attr: {
+                            class: 'form-control',
+                            min: 1,
+                            placeholder: 'Numéro de ta cible'
+                        }
+                    }) }}
+
+                    <div class="form-text mt-2">
+                        🎯 Indique la cible sur laquelle tu commenceras.
+                    </div>
+
+                    {{ form_errors(form.cibleDepart) }}
+
+                </div>
+
+                <hr class="my-4">
+
+                {# Boutons #}
+                <div class="d-grid gap-3 mt-4">
+
+                    <button type="submit" class="btn btn-inscription">
+                        Valider mon inscription →
+                    </button>
+
+                    <a href="{{ path('app_participant_partie', {
+                        jeton: partie.jetonDePartage
+                    }) }}" class="btn btn-retour">
+                        ← Retour à la partie
+                    </a>
+
+                </div>
+
+            {{ form_end(form) }}
+
+            {# Pied de formulaire #}
+            <div class="inscription-footer">
+                ARCHERIE-SCORE · APPLICATION DE GESTION DES SCORES
+            </div>
+
+        </div>
+
     </div>
 
 </div>

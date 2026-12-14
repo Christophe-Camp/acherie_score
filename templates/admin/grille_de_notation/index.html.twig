@@ -1,74 +1,367 @@
-
 {% extends 'base.html.twig' %}
 
 {% block title %}Grilles de notation{% endblock %}
 
 {% block body %}
 
-    <div class="container mt-5">
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
 
-        <h1 class="mb-4">Grilles de notation</h1>
+    .page-container {
+        max-width: 1150px;
+        margin: 40px auto;
+        padding: 0 15px;
+    }
 
-        <h4>Partie : {{ partie.nom }}</h4>
+    .page-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    }
 
-        <hr>
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
 
-        {# Vérifier si la partie possède des grilles #}
+    .header-title {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .header-icon {
+        font-size: 2.5rem;
+    }
+
+    .page-header h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .page-header p {
+        margin: 10px 0 0;
+        color: #dbeafe;
+    }
+
+    .btn-deconnexion {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        padding: 9px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .btn-deconnexion:hover {
+        background: white;
+        color: #1e3a8a;
+    }
+
+    .content-card {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .partie-title {
+        color: #1e3a8a;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .partie-description {
+        color: #64748b;
+        margin-bottom: 25px;
+    }
+
+    .actions-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+    }
+
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 11px 17px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        border: none;
+        transition: 0.2s;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.05);
+    }
+
+    .btn-orange {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+    }
+
+    .btn-orange:hover {
+        color: white;
+    }
+
+    .btn-blue {
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+    }
+
+    .btn-blue:hover {
+        color: white;
+    }
+
+    .btn-green {
+        background: linear-gradient(135deg, #16a34a, #15803d);
+        color: white;
+    }
+
+    .btn-green:hover {
+        color: white;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .table {
+        vertical-align: middle;
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        background: #eff6ff;
+        color: #1e3a8a;
+        border-bottom: 2px solid #bfdbfe;
+        white-space: nowrap;
+        padding: 15px;
+    }
+
+    .table tbody td {
+        padding: 15px;
+    }
+
+    .table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .badge-valeurs {
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+
+    .empty-message {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .footer-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            padding: 22px;
+        }
+
+        .content-card {
+            padding: 18px;
+        }
+
+        .page-header h1 {
+            font-size: 1.4rem;
+        }
+
+        .actions-top,
+        .footer-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-action {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="page-container">
+
+    {# En-tête de la page #}
+    <div class="page-header">
+
+        <div class="header-top">
+
+            <div class="header-title">
+                <div class="header-icon">🎯</div>
+
+                <div>
+                    <h1>Grilles de notation</h1>
+                    <p>Gestion des grilles et des valeurs de notation</p>
+                </div>
+            </div>
+
+            <a href="{{ path('app_logout') }}" class="btn-deconnexion">
+                🚪 Déconnexion
+            </a>
+
+        </div>
+
+    </div>
+
+    {# Contenu principal #}
+    <div class="content-card">
+
+        <h2 class="partie-title">
+            🏹 Partie : {{ partie.nom }}
+        </h2>
+
+        <p class="partie-description">
+            Crée et organise les grilles de notation utilisées pour attribuer les points aux cibles.
+        </p>
+
+        {# Bouton de création d'une grille #}
+        <div class="actions-top">
+
+            <div>
+                <h3 class="h5 mb-0">Les grilles de cette partie</h3>
+            </div>
+
+            <a href="{{ path('admin_grille_new', {id: partie.id}) }}"
+               class="btn-action btn-orange">
+                ➕ Créer une grille de notation
+            </a>
+
+        </div>
+
         {% if grilles is empty %}
 
-            <div class="alert alert-info">
-                Aucune grille de notation n'a encore été créée pour cette partie.
+            <div class="empty-message">
+                <h4 class="mb-2">Aucune grille de notation</h4>
+
+                <p class="mb-3">
+                    Tu n'as pas encore créé de grille pour cette partie.
+                </p>
+
+                <a href="{{ path('admin_grille_new', {id: partie.id}) }}"
+                   class="btn-action btn-orange">
+                    ➕ Créer ma première grille
+                </a>
             </div>
 
         {% else %}
 
-            <table class="table table-bordered table-striped">
+            <div class="table-responsive">
 
-                <thead>
-                    <tr>
-                        <th>Nom de la grille</th>
-                        <th>Date de création</th>
-                        <th>Nombre de valeurs</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
+                <table class="table table-hover">
 
-                <tbody>
-
-                    {% for grille in grilles %}
-
+                    <thead>
                         <tr>
-                            <td>{{ grille.nom }}</td>
-
-                            <td>
-                                {{ grille.createdAt|date('d/m/Y H:i') }}
-                            </td>
-
-                            <td>
-                                {{ grille.valeurDeNotations|length }}
-                            </td>
-
-                            <td>
-                                <a href="{{ path('admin_valeur_notation_index', {id: grille.id}) }}"
-                                class="btn btn-primary btn-sm">
-                                    Gérer les valeurs
-                                </a>
-                            </td>
+                            <th>Nom de la grille</th>
+                            <th>Date de création</th>
+                            <th>Nombre de valeurs</th>
+                            <th class="text-center">Actions</th>
                         </tr>
+                    </thead>
 
-                    {% endfor %}
+                    <tbody>
 
-                </tbody>
+                        {% for grille in grilles %}
 
-            </table>
+                            <tr>
+
+                                <td>
+                                    <strong>{{ grille.nom }}</strong>
+                                </td>
+
+                                <td>
+                                    {{ grille.createdAt|date('d/m/Y H:i') }}
+                                </td>
+
+                                <td>
+                                    <span class="badge-valeurs">
+                                        {{ grille.valeurDeNotations|length }}
+                                        valeur(s)
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+
+                                        <a href="{{ path('admin_valeur_notation_index', {id: grille.id}) }}"
+                                           class="btn-action btn-blue">
+                                            ⚙️ Gérer les valeurs
+                                        </a>
+
+                                        <a href="{{ path('admin_valeur_notation_new', {id: grille.id}) }}"
+                                           class="btn-action btn-green">
+                                            ➕ Ajouter une valeur
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
 
         {% endif %}
 
-        <a href="{{ path('admin_partie_show', {id: partie.id}) }}"
-           class="btn btn-secondary">
-            Retour à la partie
-        </a>
+        {# Boutons de navigation #}
+        <div class="footer-actions">
+
+            <a href="{{ path('admin_partie_show', {id: partie.id}) }}"
+               class="btn-action btn-blue">
+                ← Retour à la partie
+            </a>
+
+            <a href="{{ path('admin_partie_index') }}"
+               class="btn-action btn-blue">
+                📋 Retour aux compétitions
+            </a>
+
+        </div>
 
     </div>
+
+</div>
 
 {% endblock %}

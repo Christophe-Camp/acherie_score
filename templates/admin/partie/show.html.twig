@@ -1,95 +1,661 @@
-
 {% extends 'base.html.twig' %}
 
 {% block title %}Détails de la partie{% endblock %}
 
 {% block body %}
-    <div class="container mt-5">
 
-        <h1 class="mb-4">Détails de la partie</h1>
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
 
-        <div class="card">
-            <div class="card-body">
+    .page-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
 
-                <h3>{{ partie.nom }}</h3>
+    /* En-tête */
+    .page-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 35px;
+        border-radius: 22px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+    }
 
-                <p><strong>Description :</strong> {{ partie.description }}</p>
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+    }
 
-                <p><strong>Nombre de cibles :</strong> {{ partie.nombreDeCibles }}</p>
+    .header-icon {
+        font-size: 38px;
+        margin-bottom: 10px;
+    }
 
-                <p><strong>Flèches par cible :</strong> {{ partie.flechesParCible }}</p>
+    .page-header h1 {
+        font-size: 30px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
 
-                <p><strong>Statut :</strong> {{ partie.statu }}</p>
+    .page-header p {
+        color: #cbd5e1;
+        margin: 0;
+    }
+
+    .btn-deconnexion {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 45px;
+        padding: 10px 16px;
+        background: rgba(255,255,255,0.12);
+        border: 1px solid rgba(255,255,255,0.35);
+        border-radius: 12px;
+        color: white;
+        text-decoration: none;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: 0.3s ease;
+    }
+
+    .btn-deconnexion:hover {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Carte principale */
+    .content-card {
+        background: white;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, 0.07);
+        margin-bottom: 25px;
+    }
+
+    .content-card h2 {
+        color: #0f172a;
+        font-size: 23px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .description {
+        color: #64748b;
+        margin-bottom: 25px;
+    }
+
+    /* Informations de la partie */
+    .infos-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .info-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 18px;
+    }
+
+    .info-label {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .info-value {
+        color: #0f172a;
+        font-size: 17px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    /* Badges */
+    .badge-statut {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .statut-brouillon {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .statut-ouverte {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .statut-en_cours {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .statut-terminee {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    /* Partage */
+    .partage-card {
+        background: #eff6ff;
+        border: 2px solid #bfdbfe;
+        border-radius: 18px;
+        padding: 25px;
+        margin-top: 30px;
+    }
+
+    .partage-card h3 {
+        color: #1e3a8a;
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .partage-card p {
+        color: #475569;
+    }
+
+    .input-group {
+        display: flex;
+        gap: 8px;
+    }
+
+    .input-group .form-control {
+        min-height: 50px;
+        border: 2px solid #bfdbfe;
+        border-radius: 10px;
+        padding: 10px 14px;
+        background: white;
+        color: #334155;
+    }
+
+    .btn-copier {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 18px;
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+        font-weight: 800;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: 0.3s ease;
+    }
+
+    .btn-copier:hover {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        transform: translateY(-2px);
+    }
+
+    .btn-public {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 45px;
+        padding: 10px 18px;
+        background: linear-gradient(135deg, #16a34a, #15803d);
+        color: white;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 800;
+        transition: 0.3s ease;
+    }
+
+    .btn-public:hover {
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* QR code */
+    .qr-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        max-width: 300px;
+        margin: 20px auto 0;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.07);
+    }
+
+    .qr-container img {
+        width: 100%;
+        max-width: 230px;
+        height: auto;
+    }
+
+    /* Actions */
+    .actions-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, 0.07);
+    }
+
+    .actions-card h2 {
+        color: #0f172a;
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 20px;
+    }
+
+    .actions-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 50px;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 800;
+        cursor: pointer;
+        transition: 0.3s ease;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-ouvrir {
+        background: linear-gradient(135deg, #16a34a, #15803d);
+        color: white;
+    }
+
+    .btn-demarrer {
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        color: white;
+    }
+
+    .btn-terminer {
+        background: linear-gradient(135deg, #ef4444, #b91c1c);
+        color: white;
+    }
+
+    .btn-resultats {
+        background: linear-gradient(135deg, #16a34a, #15803d);
+        color: white;
+    }
+
+    .btn-modifier {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+    }
+
+    .btn-retour {
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+    }
+
+    .btn-ouvrir:hover,
+    .btn-demarrer:hover,
+    .btn-terminer:hover,
+    .btn-resultats:hover,
+    .btn-modifier:hover,
+    .btn-retour:hover {
+        color: white;
+        filter: brightness(1.08);
+    }
+
+    .message-terminee {
+        background: #dcfce7;
+        color: #166534;
+        border-radius: 12px;
+        padding: 15px 18px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 650px) {
+        .page-container {
+            padding: 20px 12px;
+        }
+
+        .page-header {
+            padding: 25px 20px;
+        }
+
+        .header-top {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-deconnexion {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .page-header h1 {
+            font-size: 25px;
+        }
+
+        .content-card,
+        .actions-card {
+            padding: 22px 18px;
+        }
+
+        .infos-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .input-group {
+            flex-direction: column;
+        }
+
+        .btn-copier {
+            min-height: 48px;
+        }
+
+        .actions-buttons {
+            flex-direction: column;
+        }
+
+        .btn-action {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="page-container">
+
+    {# En-tête #}
+    <div class="page-header">
+
+        <div class="header-top">
+
+            <div>
+                <div class="header-icon">🏹</div>
+
+                <h1>Détails de la partie</h1>
 
                 <p>
-                    <strong>Date de création :</strong>
-                    {{ partie.createdAt|date('d/m/Y H:i') }}
+                    Consultez et gérez votre compétition.
                 </p>
-
-                <p>
-                    <strong>Jeton de partage :</strong>
-                    {{ partie.jetonDePartage }}
-                </p>
-
-                <hr>
-
-                {# Actions selon le statut de la partie #}
-
-                {% if partie.statu == 'brouillon' %}
-                    <form method="post" action="{{ path('admin_partie_ouvrir', {id: partie.id}) }}">
-                        <input type="hidden" name="_token" value="{{ csrf_token('ouvrir' ~ partie.id) }}">
-                        <button class="btn btn-success">
-                            Ouvrir la partie
-                        </button>
-                    </form>
-
-                {% elseif partie.statu == 'ouverte' %}
-                    <form method="post" action="{{ path('admin_partie_demarrer', {id: partie.id}) }}">
-                        <input type="hidden" name="_token" value="{{ csrf_token('demarrer' ~ partie.id) }}">
-                        <button class="btn btn-primary">
-                            Démarrer la partie
-                        </button>
-                    </form>
-
-                {% elseif partie.statu == 'en_cours' %}
-                    <form method="post" action="{{ path('admin_partie_terminer', {id: partie.id}) }}">
-                        <input type="hidden" name="_token" value="{{ csrf_token('terminer' ~ partie.id) }}">
-                        <button class="btn btn-danger">
-                            Terminer la partie
-                        </button>
-                    </form>
-
-                {% elseif partie.statu == 'terminee' %}
-                    <p class="text-success">
-                        Cette partie est terminée.
-                    </p>
-                {% endif %}
-
-                <hr>
-
-                {% if partie.statu == 'terminee' %}
-                    <hr>
-
-                    <a
-                        href="{{ path('admin_partie_resultats', {id: partie.id}) }}"
-                        class="btn btn-primary"
-                    >
-                        Voir les résultats définitifs
-                    </a>
-                {% endif %}
-                
-                <hr>
-
-                <a href="{{ path('admin_partie_index') }}" class="btn btn-secondary">
-                    Retour aux parties
-                </a>
-
-                <a href="{{ path('admin_partie_edit', {id: partie.id}) }}" class="btn btn-warning">
-                    Modifier
-                </a>
-
             </div>
+
+            <a href="{{ path('app_logout') }}" class="btn-deconnexion">
+                🚪 Déconnexion
+            </a>
+
         </div>
 
     </div>
+
+    {# Informations de la partie #}
+    <div class="content-card">
+
+        <h2>🎯 {{ partie.nom }}</h2>
+
+        <p class="description">
+            Informations générales de votre compétition.
+        </p>
+
+        <div class="infos-grid">
+
+            <div class="info-item">
+                <span class="info-label">Description</span>
+                <span class="info-value">
+                    {{ partie.description ?: 'Aucune description' }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Nombre de cibles</span>
+                <span class="info-value">
+                    {{ partie.nombreDeCibles }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Flèches par cible</span>
+                <span class="info-value">
+                    {{ partie.flechesParCible }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Statut de la partie</span>
+
+                <span class="badge-statut statut-{{ partie.statu }}">
+                    {% if partie.statu == 'brouillon' %}
+                        Brouillon
+                    {% elseif partie.statu == 'ouverte' %}
+                        Inscriptions ouvertes
+                    {% elseif partie.statu == 'en_cours' %}
+                        En cours
+                    {% elseif partie.statu == 'terminee' %}
+                        Terminée
+                    {% else %}
+                        {{ partie.statu }}
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Date de création</span>
+                <span class="info-value">
+                    {{ partie.createdAt|date('d/m/Y à H:i') }}
+                </span>
+            </div>
+
+        </div>
+
+        {# Partage avec les archers #}
+        {% if partie.statu != 'brouillon' %}
+
+            {% set lienPartage = url('app_participant_partie', {
+                jeton: partie.jetonDePartage
+            }) %}
+
+            <div class="partage-card">
+
+                <h3>🔗 Partager cette partie avec les archers</h3>
+
+                <p>
+                    Transmettez ce lien aux participants pour leur permettre
+                    d'accéder à votre compétition.
+                </p>
+
+                <div class="input-group">
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        value="{{ lienPartage }}"
+                        id="lienPartage"
+                        readonly
+                    >
+
+                    <button
+                        type="button"
+                        class="btn-copier"
+                        onclick="copierLienPartage()">
+                        📋 Copier le lien
+                    </button>
+
+                </div>
+
+                <div class="mt-3">
+
+                    <a
+                        href="{{ lienPartage }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-public">
+                        🌐 Ouvrir la page publique
+                    </a>
+
+                </div>
+
+                <hr>
+
+                <h3>📱 QR code de la partie</h3>
+
+                <p>
+                    Les archers peuvent scanner ce QR code pour accéder
+                    directement à la compétition.
+                </p>
+
+                <div class="qr-container">
+
+                    <img
+                        src="{{ path('admin_partie_qr_code', {id: partie.id}) }}"
+                        alt="QR code de la partie {{ partie.nom }}"
+                    >
+
+                    <p class="mt-3 mb-0">
+                        <strong>{{ partie.nom }}</strong>
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    {# Actions selon le statut #}
+    <div class="actions-card">
+
+        <h2>⚙️ Gestion de la compétition</h2>
+
+        <div class="actions-buttons">
+
+            {% if partie.statu == 'brouillon' %}
+
+                <form
+                    method="post"
+                    action="{{ path('admin_partie_ouvrir', {id: partie.id}) }}"
+                    onsubmit="return confirm('Voulez-vous ouvrir les inscriptions pour cette partie ?');">
+
+                    <input
+                        type="hidden"
+                        name="_token"
+                        value="{{ csrf_token('ouvrir' ~ partie.id) }}">
+
+                    <button type="submit" class="btn-action btn-ouvrir">
+                        🔓 Ouvrir les inscriptions
+                    </button>
+
+                </form>
+
+            {% elseif partie.statu == 'ouverte' %}
+
+                <form
+                    method="post"
+                    action="{{ path('admin_partie_demarrer', {id: partie.id}) }}"
+                    onsubmit="return confirm('Voulez-vous vraiment démarrer cette partie ?');">
+
+                    <input
+                        type="hidden"
+                        name="_token"
+                        value="{{ csrf_token('demarrer' ~ partie.id) }}">
+
+                    <button type="submit" class="btn-action btn-demarrer">
+                        ▶ Démarrer la partie
+                    </button>
+
+                </form>
+
+            {% elseif partie.statu == 'en_cours' %}
+
+                <form
+                    method="post"
+                    action="{{ path('admin_partie_terminer', {id: partie.id}) }}"
+                    onsubmit="return confirm('Attention : voulez-vous vraiment terminer cette partie ?');">
+
+                    <input
+                        type="hidden"
+                        name="_token"
+                        value="{{ csrf_token('terminer' ~ partie.id) }}">
+
+                    <button type="submit" class="btn-action btn-terminer">
+                        ⏹ Terminer la partie
+                    </button>
+
+                </form>
+
+            {% elseif partie.statu == 'terminee' %}
+
+                <div class="message-terminee">
+                    ✓ Cette partie est terminée. Les résultats définitifs sont disponibles.
+                </div>
+
+                <a
+                    href="{{ path('admin_partie_resultats', {id: partie.id}) }}"
+                    class="btn-action btn-resultats">
+                    🏆 Voir les résultats définitifs
+                </a>
+
+            {% endif %}
+
+            {# Modification possible tant que la partie n'est pas terminée #}
+            {% if partie.statu != 'terminee' %}
+
+                <a
+                    href="{{ path('admin_partie_edit', {id: partie.id}) }}"
+                    class="btn-action btn-modifier">
+                    ✏️ Modifier la partie
+                </a>
+
+            {% endif %}
+
+            <a
+                href="{{ path('admin_partie_index') }}"
+                class="btn-action btn-retour">
+                ← Retour aux compétitions
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // Copier le lien de partage dans le presse-papiers
+    function copierLienPartage() {
+
+        const champ = document.getElementById('lienPartage');
+
+        if (!champ) {
+            return;
+        }
+
+        navigator.clipboard.writeText(champ.value)
+            .then(() => {
+                alert('Lien de partage copié !');
+            })
+            .catch(() => {
+                // Solution de secours si le presse-papiers n'est pas disponible
+                champ.select();
+                document.execCommand('copy');
+                alert('Lien de partage copié !');
+            });
+    }
+</script>
+
 {% endblock %}

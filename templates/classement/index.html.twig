@@ -1,79 +1,508 @@
-
 {% extends 'base.html.twig' %}
 
 {% block title %}Classement - {{ partie.nom }}{% endblock %}
 
 {% block body %}
 
-<div class="container mt-5">
+<style>
+    body {
+        background: #f1f5f9;
+    }
 
-    <h1 class="mb-3">Classement provisoire</h1>
+    .classement-page {
+        min-height: 100vh;
+        padding: 35px 12px;
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
 
-    <h2 class="h4 mb-4">{{ partie.nom }}</h2>
+    .classement-container {
+        max-width: 1000px;
+        margin: auto;
+    }
 
-    {% if classement is empty %}
+    .classement-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 35px 25px;
+        border-radius: 22px;
+        text-align: center;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
 
-        <div class="alert alert-info">
-            Aucun participant inscrit pour le moment.
+    .classement-icon {
+        font-size: 45px;
+        margin-bottom: 10px;
+    }
+
+    .classement-header h1 {
+        font-size: 30px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .classement-header p {
+        color: #cbd5e1;
+        margin: 0;
+    }
+
+    .statut-badge {
+        display: inline-block;
+        margin-top: 18px;
+        padding: 8px 16px;
+        background: rgba(255,255,255,0.12);
+        border-radius: 30px;
+        color: white;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .podium {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 25px;
+        align-items: end;
+    }
+
+    .podium-card {
+        background: white;
+        border-radius: 18px;
+        padding: 20px 10px;
+        text-align: center;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 5px 15px rgba(15, 23, 42, 0.05);
+    }
+
+    .podium-card.premier {
+        border: 2px solid #f59e0b;
+        background: #fffbeb;
+        padding-top: 28px;
+    }
+
+    .podium-medaille {
+        font-size: 35px;
+        margin-bottom: 8px;
+    }
+
+    .podium-rang {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .podium-prenom {
+        font-size: 17px;
+        font-weight: 800;
+        color: #1e293b;
+        overflow-wrap: anywhere;
+    }
+
+    .podium-points {
+        color: #ea580c;
+        font-size: 22px;
+        font-weight: 800;
+        margin-top: 8px;
+    }
+
+    .classement-card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, 0.07);
+        border: 1px solid #e2e8f0;
+    }
+
+    .classement-card h2 {
+        font-size: 20px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 20px;
+    }
+
+    .table-classement {
+        margin-bottom: 0;
+    }
+
+    .table-classement thead th {
+        background: #0f172a;
+        color: white;
+        padding: 15px 12px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .table-classement tbody td {
+        padding: 14px 12px;
+        vertical-align: middle;
+    }
+
+    .rang-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 38px;
+        min-height: 38px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        color: #1e293b;
+        font-weight: 800;
+    }
+
+    .rang-premier {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .rang-deuxieme {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .rang-troisieme {
+        background: #ffedd5;
+        color: #c2410c;
+    }
+
+    .participant-nom {
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .points-badge {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 10px;
+        background: #fff7ed;
+        color: #c2410c;
+        font-weight: 800;
+    }
+
+    .message-vide {
+        background: white;
+        padding: 35px 20px;
+        text-align: center;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .message-vide-icon {
+        font-size: 45px;
+        margin-bottom: 15px;
+    }
+
+    .classement-footer {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 12px;
+        padding: 25px 0 10px;
+    }
+    .btn-retour {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 25px;
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+        border-radius: 12px;
+        border: 2px solid transparent;
+        box-shadow: 0 5px 12px rgba(15, 23, 42, 0.20);
+        transition: all 0.3s ease;
+    }
+
+    .btn-retour span {
+        font-size: 20px;
+        transition: transform 0.3s ease;
+    }
+
+    .btn-retour:hover {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 18px rgba(249, 115, 22, 0.30);
+    }
+
+    .btn-retour:hover span {
+        transform: translateX(-4px);
+    }
+
+    @media (max-width: 576px) {
+        .classement-page {
+            padding: 15px 8px;
+        }
+
+        .classement-header {
+            padding: 28px 15px;
+            border-radius: 18px;
+        }
+
+        .classement-header h1 {
+            font-size: 25px;
+        }
+
+        .podium {
+            gap: 7px;
+        }
+
+        .podium-card {
+            padding: 15px 5px;
+        }
+
+        .podium-card.premier {
+            padding-top: 20px;
+        }
+
+        .podium-medaille {
+            font-size: 27px;
+        }
+
+        .podium-prenom {
+            font-size: 14px;
+        }
+
+        .podium-points {
+            font-size: 18px;
+        }
+
+        .classement-card {
+            padding: 15px 10px;
+        }
+
+        .table-classement thead th,
+        .table-classement tbody td {
+            padding: 11px 9px;
+            font-size: 13px;
+        }
+    }
+</style>
+
+<div class="classement-page">
+
+    <div class="classement-container">
+
+        {# En-tête du classement #}
+        <div class="classement-header">
+
+            <div class="classement-icon">
+                🏆
+            </div>
+
+            <h1>Classement provisoire</h1>
+
+            <p>{{ partie.nom }}</p>
+
+            <div class="statut-badge">
+                🟢 COMPÉTITION EN COURS
+            </div>
+
         </div>
 
-    {% else %}
+        {% if classement is empty %}
 
-        <div class="table-responsive">
+            {# Aucun participant #}
+            <div class="message-vide">
 
-            <table class="table table-striped table-hover align-middle">
+                <div class="message-vide-icon">
+                    🎯
+                </div>
 
-                <thead class="table-dark">
-                    <tr>
-                        <th>Rang</th>
-                        <th>Prénom</th>
-                        <th>Catégorie</th>
-                        <th>Sexe</th>
-                        <th>Cibles validées</th>
-                        <th>Total des points</th>
-                    </tr>
-                </thead>
+                <h2 class="h5 fw-bold">
+                    Aucun participant inscrit
+                </h2>
 
-                <tbody>
+                <p class="text-muted mb-0">
+                    Le classement apparaîtra dès que des participants
+                    auront rejoint la compétition.
+                </p>
 
-                    
-                    {% for participant in classement %}
+            </div>
 
-                        <tr class="
-                            {% if participant.rang == 1 %}table-warning
-                            {% elseif participant.rang == 2 %}table-secondary
-                            {% elseif participant.rang == 3 %}table-info
-                            {% endif %}
-                        ">
+        {% else %}
 
-                            <td>
-                                {% if participant.rang == 1 %}
-                                    🥇 <strong>1er</strong>
-                                {% elseif participant.rang == 2 %}
-                                    🥈 <strong>2e</strong>
-                                {% elseif participant.rang == 3 %}
-                                    🥉 <strong>3e</strong>
-                                {% else %}
-                                    {{ participant.rang }}
-                                {% endif %}
-                            </td>
+            {# Podium des trois premiers #}
+            {% if classement|length > 0 %}
 
-                            <td>{{ participant.prenom }}</td>
-                            <td>{{ participant.categorie|capitalize }}</td>
-                            <td>{{ participant.sex|capitalize }}</td>
-                            <td>{{ participant.nombreCiblesValidees }}</td>
-                            <td><strong>{{ participant.totalPoints }}</strong></td>
-                        </tr>
+                <div class="podium">
 
-                    {% endfor %}
+                    {% if classement|length > 1 %}
+                        <div class="podium-card">
 
-                </tbody>
+                            <div class="podium-medaille">🥈</div>
 
-            </table>
+                            <div class="podium-rang">
+                                2e place
+                            </div>
 
+                            <div class="podium-prenom">
+                                {{ classement[1].prenom }}
+                            </div>
+
+                            <div class="podium-points">
+                                {{ classement[1].totalPoints }} pts
+                            </div>
+
+                        </div>
+                    {% endif %}
+
+                    <div class="podium-card premier">
+
+                        <div class="podium-medaille">🥇</div>
+
+                        <div class="podium-rang">
+                            1re place
+                        </div>
+
+                        <div class="podium-prenom">
+                            {{ classement[0].prenom }}
+                        </div>
+
+                        <div class="podium-points">
+                            {{ classement[0].totalPoints }} pts
+                        </div>
+
+                    </div>
+
+                    {% if classement|length > 2 %}
+                        <div class="podium-card">
+
+                            <div class="podium-medaille">🥉</div>
+
+                            <div class="podium-rang">
+                                3e place
+                            </div>
+
+                            <div class="podium-prenom">
+                                {{ classement[2].prenom }}
+                            </div>
+
+                            <div class="podium-points">
+                                {{ classement[2].totalPoints }} pts
+                            </div>
+
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+            {# Tableau du classement complet #}
+            <div class="classement-card">
+
+                <h2>
+                    📊 Classement général
+                </h2>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle table-classement">
+
+                        <thead>
+                            <tr>
+                                <th>Rang</th>
+                                <th>Prénom</th>
+                                <th>Catégorie</th>
+                                <th>Sexe</th>
+                                <th>Cibles validées</th>
+                                <th>Total des points</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for participant in classement %}
+
+                                <tr>
+
+                                    {# Rang #}
+                                    <td>
+
+                                        {% if participant.rang == 1 %}
+
+                                            <span class="rang-badge rang-premier">
+                                                🥇 1
+                                            </span>
+
+                                        {% elseif participant.rang == 2 %}
+
+                                            <span class="rang-badge rang-deuxieme">
+                                                🥈 2
+                                            </span>
+
+                                        {% elseif participant.rang == 3 %}
+
+                                            <span class="rang-badge rang-troisieme">
+                                                🥉 3
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="rang-badge">
+                                                {{ participant.rang }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+                                        <span class="participant-nom">
+                                            {{ participant.prenom }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {{ participant.categorie|capitalize }}
+                                    </td>
+
+                                    <td>
+                                        {{ participant.sex|capitalize }}
+                                    </td>
+
+                                    <td>
+                                        🎯 {{ participant.nombreCiblesValidees }}
+                                    </td>
+
+                                    <td>
+                                        <span class="points-badge">
+                                            {{ participant.totalPoints }} pts
+                                        </span>
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+        {# Retour à la page de la compétition #}
+        <div class="text-center mt-4">
+            <a href="{{ path('app_participant_partie', {
+                jeton: partie.jetonDePartage
+            }) }}" class="btn-retour">
+                <span>←</span> Retour à la compétition
+            </a>
+        </div>
+        <div class="classement-footer">
+            ARCHERIE-SCORE · CLASSEMENT PROVISOIRE
         </div>
 
-    {% endif %}
+    </div>
 
 </div>
 

@@ -1,4 +1,3 @@
-
 {# Le tableau de bord hérite du template principal #}
 {% extends 'base.html.twig' %}
 
@@ -6,54 +5,383 @@
 
 {% block body %}
 
-    <h1>Tableau de bord administrateur</h1>
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+        min-height: 100vh;
+    }
 
-    <p>Bienvenue dans votre espace d'administration.</p>
+    .dashboard-container {
+        max-width: 1150px;
+        margin: 35px auto;
+        padding: 0 20px;
+    }
+
+    /* En-tête */
+    .dashboard-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 35px;
+        border-radius: 22px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+        margin-bottom: 35px;
+    }
+
+    .dashboard-header h1 {
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-header p {
+        color: #dbeafe;
+        margin: 0;
+        font-size: 16px;
+    }
+
+    .dashboard-icon {
+        font-size: 42px;
+        margin-bottom: 12px;
+    }
+
+    .dashboard-header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .btn-deconnexion {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 10px 18px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 12px;
+        color: white;
+        text-decoration: none;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: 0.3s ease;
+    }
+
+    .btn-deconnexion:hover {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 576px) {
+        .dashboard-header-top {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .btn-deconnexion {
+            width: 100%;
+        }
+    }
+
+    /* Titres de section */
+    .section-title {
+        color: #0f172a;
+        font-weight: 800;
+        font-size: 23px;
+        margin-bottom: 20px;
+    }
+
+    /* Statistiques */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 40px;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 18px;
+        padding: 23px;
+        box-shadow: 0 5px 18px rgba(15, 23, 42, 0.07);
+        border: 1px solid #e2e8f0;
+        transition: 0.25s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        font-size: 24px;
+        margin-bottom: 15px;
+    }
+
+    .stat-card h3 {
+        color: #64748b;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .stat-number {
+        color: #0f172a;
+        font-size: 34px;
+        font-weight: 900;
+        margin: 0;
+    }
+
+    .stat-total .stat-icon {
+        background: #dbeafe;
+    }
+
+    .stat-brouillon .stat-icon {
+        background: #fef3c7;
+    }
+
+    .stat-encours .stat-icon {
+        background: #dcfce7;
+    }
+
+    .stat-terminee .stat-icon {
+        background: #f1f5f9;
+    }
+
+    /* Gestion des parties */
+    .gestion-section {
+        background: white;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 5px 18px rgba(15, 23, 42, 0.07);
+        border: 1px solid #e2e8f0;
+    }
+
+    .gestion-section p {
+        color: #64748b;
+        margin-bottom: 22px;
+    }
+
+    .gestion-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .btn-dashboard {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 58px;
+        padding: 13px 20px;
+        border-radius: 13px;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 15px;
+        transition: 0.3s ease;
+    }
+
+    .btn-gestion {
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+    }
+
+    .btn-gestion:hover {
+        background: linear-gradient(135deg, #2563eb, #1e3a8a);
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    .btn-creation {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+    }
+
+    .btn-creation:hover {
+        background: linear-gradient(135deg, #ea580c, #c2410c);
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 7px 16px rgba(249, 115, 22, 0.25);
+    }
+
+    .dashboard-footer {
+        text-align: center;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-top: 30px;
+        padding-bottom: 20px;
+    }
+
+    /* Adaptation mobile */
+    @media (max-width: 850px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 576px) {
+        .dashboard-container {
+            margin: 20px auto;
+            padding: 0 12px;
+        }
+
+        .dashboard-header {
+            padding: 25px 20px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 23px;
+        }
+
+        .stats-grid {
+            gap: 12px;
+        }
+
+        .stat-card {
+            padding: 16px;
+        }
+
+        .stat-number {
+            font-size: 28px;
+        }
+
+        .gestion-section {
+            padding: 20px;
+        }
+
+        .gestion-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="dashboard-container">
+
+    {# En-tête du tableau de bord #}
+    <div class="dashboard-header">
+
+        <div class="dashboard-header-top">
+
+            <div>
+                <div class="dashboard-icon">🏹</div>
+
+                <h1>Tableau de bord administrateur</h1>
+
+                <p>
+                    Bienvenue dans votre espace d'administration.
+                    Gérez vos compétitions et suivez leur avancement.
+                </p>
+            </div>
+
+            <a href="{{ path('app_logout') }}" class="btn-deconnexion">
+                <span>🚪</span>
+                Déconnexion
+            </a>
+
+        </div>
+
+    </div>
 
     {# Statistiques des parties #}
-    <h2>Statistiques</h2>
+    <h2 class="section-title">
+        📊 Statistiques des compétitions
+    </h2>
 
-    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+    <div class="stats-grid">
 
         {# Nombre total de parties #}
-        <div style="border: 1px solid #ccc; padding: 20px; min-width: 150px;">
+        <div class="stat-card stat-total">
+
+            <div class="stat-icon">🏆</div>
+
             <h3>Total des parties</h3>
-            <p style="font-size: 30px;">{{ totalParties }}</p>
+
+            <p class="stat-number">{{ totalParties }}</p>
+
         </div>
 
         {# Parties en brouillon #}
-        <div style="border: 1px solid #ccc; padding: 20px; min-width: 150px;">
+        <div class="stat-card stat-brouillon">
+
+            <div class="stat-icon">📝</div>
+
             <h3>Brouillons</h3>
-            <p style="font-size: 30px;">{{ partiesBrouillon }}</p>
+
+            <p class="stat-number">{{ partiesBrouillon }}</p>
+
         </div>
 
         {# Parties en cours #}
-        <div style="border: 1px solid #ccc; padding: 20px; min-width: 150px;">
+        <div class="stat-card stat-encours">
+
+            <div class="stat-icon">🎯</div>
+
             <h3>En cours</h3>
-            <p style="font-size: 30px;">{{ partiesEnCours }}</p>
+
+            <p class="stat-number">{{ partiesEnCours }}</p>
+
         </div>
 
         {# Parties terminées #}
-        <div style="border: 1px solid #ccc; padding: 20px; min-width: 150px;">
+        <div class="stat-card stat-terminee">
+
+            <div class="stat-icon">✅</div>
+
             <h3>Terminées</h3>
-            <p style="font-size: 30px;">{{ partiesTerminees }}</p>
+
+            <p class="stat-number">{{ partiesTerminees }}</p>
+
         </div>
 
     </div>
 
     {# Gestion des parties #}
-    <h2>Gestion des parties</h2>
+    <div class="gestion-section">
 
-    <p>
-        <a href="{{ path('admin_partie_index') }}">
-            Accéder à la gestion des parties
-        </a>
-    </p>
+        <h2 class="section-title">
+            ⚙️ Gestion des compétitions
+        </h2>
 
-    <p>
-        <a href="{{ path('admin_partie_new') }}">
-            Créer une nouvelle partie
-        </a>
-    </p>
+        <p>
+            Accédez à vos compétitions existantes ou créez-en une nouvelle.
+        </p>
+
+        <div class="gestion-actions">
+
+            <a
+                href="{{ path('admin_partie_index') }}"
+                class="btn-dashboard btn-gestion"
+            >
+                📋 Gérer les parties
+            </a>
+
+            <a
+                href="{{ path('admin_partie_new') }}"
+                class="btn-dashboard btn-creation"
+            >
+                ➕ Créer une nouvelle partie
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="dashboard-footer">
+        ARCHERIE-SCORE
+    </div>
+
+</div>
 
 {% endblock %}

@@ -1,0 +1,393 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes cibles validées - {{ participant.prenom }}{% endblock %}
+
+{% block body %}
+
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
+
+    .page-cibles {
+        max-width: 850px;
+        margin: 35px auto;
+        padding: 0 15px;
+    }
+
+    .cibles-card {
+        background: white;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    /* En-tête */
+    .cibles-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 30px 25px;
+        text-align: center;
+    }
+
+    .cibles-header .icone {
+        font-size: 42px;
+        margin-bottom: 10px;
+    }
+
+    .cibles-header h1 {
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .cibles-header p {
+        color: #dbeafe;
+        margin-bottom: 0;
+    }
+
+    .cibles-content {
+        padding: 30px;
+    }
+
+    /* Informations du participant */
+    .participant-card {
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+
+    .participant-card h3 {
+        color: #1e3a8a;
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+
+    .participant-infos {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .participant-info {
+        background: white;
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .participant-info span {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .participant-info strong {
+        color: #0f172a;
+        font-size: 23px;
+        font-weight: 800;
+    }
+
+    /* Titre de section */
+    .section-titre {
+        color: #0f172a;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .section-description {
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+
+    /* Carte de chaque cible */
+    .cible-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 18px;
+        margin-bottom: 14px;
+        transition: 0.2s ease;
+    }
+
+    .cible-item:hover {
+        border-color: #93c5fd;
+        background: #eff6ff;
+    }
+
+    .cible-infos {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .cible-numero {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+        border-radius: 13px;
+        font-size: 20px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .cible-nom {
+        color: #0f172a;
+        font-weight: 800;
+        font-size: 17px;
+    }
+
+    .cible-description {
+        color: #64748b;
+        font-size: 13px;
+        margin-top: 4px;
+    }
+
+    .badge-validee {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #dcfce7;
+        color: #166534;
+        border-radius: 20px;
+        padding: 7px 12px;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .btn-corriger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        text-decoration: none;
+        border-radius: 10px;
+        padding: 11px 17px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: 0.3s ease;
+    }
+
+    .btn-corriger:hover {
+        background: linear-gradient(135deg, #ea580c, #c2410c);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Aucun résultat */
+    .aucune-cible {
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        border-radius: 14px;
+        padding: 25px;
+        text-align: center;
+        color: #1e40af;
+    }
+
+    .aucune-cible .icone {
+        font-size: 35px;
+        margin-bottom: 10px;
+    }
+
+    /* Retour */
+    .btn-retour {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 55px;
+        margin-top: 25px;
+        padding: 12px 20px;
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+        text-decoration: none;
+        border-radius: 13px;
+        font-weight: 700;
+        transition: 0.3s ease;
+    }
+
+    .btn-retour:hover {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 600px) {
+        .page-cibles {
+            margin: 15px auto;
+        }
+
+        .cibles-header {
+            padding: 25px 15px;
+        }
+
+        .cibles-content {
+            padding: 20px 15px;
+        }
+
+        .cible-item {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .cible-item > div:last-child {
+            width: 100%;
+        }
+
+        .btn-corriger {
+            width: 100%;
+        }
+
+        .participant-infos {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="page-cibles">
+
+    <div class="cibles-card">
+
+        {# En-tête #}
+        <div class="cibles-header">
+
+            <div class="icone">🎯</div>
+
+            <h1>Mes cibles validées</h1>
+
+            <p>{{ partie.nom }}</p>
+
+        </div>
+
+        <div class="cibles-content">
+
+            {# Informations du participant #}
+            <div class="participant-card">
+
+                <h3>👤 Informations du participant</h3>
+
+                <div class="participant-infos">
+
+                    <div class="participant-info">
+                        <span>Participant</span>
+                        <strong>{{ participant.prenom }}</strong>
+                    </div>
+
+                    <div class="participant-info">
+                        <span>Nombre de cibles validées</span>
+                        <strong>{{ participant.nombreCiblesValidees }}</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            {# Liste des cibles validées #}
+            <h2 class="section-titre">
+                📋 Historique de mes cibles
+            </h2>
+
+            <p class="section-description">
+                Retrouvez les cibles que vous avez terminées.
+                Vous pouvez encore corriger vos scores si nécessaire.
+            </p>
+
+            {% if ciblesValidees is empty %}
+
+                <div class="aucune-cible">
+
+                    <div class="icone">🎯</div>
+
+                    <strong>Aucune cible validée pour le moment.</strong>
+
+                    <p class="mb-0 mt-2">
+                        Revenez ici après avoir validé votre première cible.
+                    </p>
+
+                </div>
+
+            {% else %}
+
+                {% for cible in ciblesValidees %}
+
+                    <div class="cible-item">
+
+                        <div class="cible-infos">
+
+                            <div class="cible-numero">
+                                {{ cible.numero }}
+                            </div>
+
+                            <div>
+
+                                <div class="cible-nom">
+                                    Cible {{ cible.numero }}
+                                </div>
+
+                                <div class="cible-description">
+                                    Vos scores ont été enregistrés.
+                                </div>
+
+                                <span class="badge-validee mt-2">
+                                    ✓ Validée
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div>
+
+                            <a
+                                href="{{ path('app_saisie_score_correction', {
+                                    jeton: partie.jetonDePartage,
+                                    participantId: participant.id,
+                                    cibleId: cible.id
+                                }) }}"
+                                class="btn-corriger"
+                                data-turbo="false"
+                            >
+                                ✏️ Corriger mes scores
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+            {# Retour à la feuille de scores #}
+            <a
+                href="{{ path('app_saisie_score_participant', {
+                    jeton: partie.jetonDePartage,
+                    participantId: participant.id
+                }) }}"
+                class="btn-retour"
+                data-turbo="false"
+            >
+                ← Retour à ma feuille de scores
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

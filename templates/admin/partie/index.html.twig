@@ -3,68 +3,564 @@
 {% block title %}Mes parties{% endblock %}
 
 {% block body %}
-    <div class="container mt-5">
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1>Mes parties</h1>
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
 
-            <a href="{{ path('admin_partie_new') }}" class="btn btn-primary">
-                Créer une partie
-            </a>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    /* En-tête */
+    .page-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 35px;
+        border-radius: 22px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+    }
+
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .header-icon {
+        font-size: 38px;
+        margin-bottom: 10px;
+    }
+
+    .page-header h1 {
+        font-size: 30px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .page-header p {
+        color: #cbd5e1;
+        margin: 0;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-retour,
+    .btn-deconnexion {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 45px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        color: white;
+        text-decoration: none;
+        font-weight: 700;
+        border: 1px solid rgba(255,255,255,0.35);
+        background: rgba(255,255,255,0.12);
+        transition: 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .btn-retour:hover,
+    .btn-deconnexion:hover {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-creer {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 12px 22px;
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 800;
+        transition: 0.3s ease;
+    }
+
+    .btn-creer:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(234, 88, 12, 0.3);
+    }
+
+    /* Contenu */
+    .content-card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, 0.07);
+    }
+
+    .content-card h2 {
+        font-size: 22px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 20px;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .table-parties {
+        width: 100%;
+        min-width: 1100px;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table-parties thead th {
+        background: #0f172a;
+        color: white;
+        padding: 15px 12px;
+        font-size: 13px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .table-parties thead th:first-child {
+        border-radius: 10px 0 0 0;
+    }
+
+    .table-parties thead th:last-child {
+        border-radius: 0 10px 0 0;
+    }
+
+    .table-parties tbody td {
+        padding: 15px 12px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #334155;
+        vertical-align: middle;
+    }
+
+    .table-parties tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .nom-partie {
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    /* Badges des statuts */
+    .badge-statut {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .statut-brouillon {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .statut-ouverte {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .statut-en_cours {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .statut-terminee {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    /* Boutons d'action */
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        min-width: 300px;
+    }
+
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 11px;
+        border: none;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+        filter: brightness(0.95);
+    }
+
+    .btn-voir {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .btn-modifier {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .btn-notations {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .btn-ouvrir {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .btn-demarrer {
+        background: #16a34a;
+        color: white;
+    }
+
+    .btn-terminer {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .btn-scores {
+        background: #ede9fe;
+        color: #5b21b6;
+    }
+
+    /* Message si aucune partie */
+    .empty-state {
+        text-align: center;
+        padding: 45px 20px;
+        color: #64748b;
+    }
+
+    .empty-state .empty-icon {
+        font-size: 50px;
+        margin-bottom: 15px;
+    }
+
+    .empty-state h3 {
+        color: #0f172a;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 650px) {
+        .page-container {
+            padding: 20px 12px;
+        }
+
+        .page-header {
+            padding: 25px 20px;
+        }
+
+        .header-top {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .header-actions {
+            flex-direction: column;
+        }
+
+        .btn-retour,
+        .btn-deconnexion {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .page-header h1 {
+            font-size: 25px;
+        }
+
+        .btn-creer {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .content-card {
+            padding: 15px;
+        }
+    }
+</style>
+
+<div class="page-container">
+
+    {# En-tête de la page #}
+    <div class="page-header">
+
+        <div class="header-top">
+
+            <div>
+                <div class="header-icon">🏹</div>
+
+                <h1>Mes parties</h1>
+
+                <p>
+                    Gérez vos compétitions et suivez leur avancement.
+                </p>
+            </div>
+
+            <div class="header-actions">
+
+                <a href="{{ path('admin_dashboard') }}" class="btn-retour">
+                    ← Tableau de bord
+                </a>
+
+                <a href="{{ path('app_logout') }}" class="btn-deconnexion">
+                    🚪 Déconnexion
+                </a>
+
+            </div>
+
         </div>
+
+        <a href="{{ path('admin_partie_new') }}" class="btn-creer">
+            ➕ Créer une partie
+        </a>
+
+    </div>
+
+    {# Liste des parties #}
+    <div class="content-card">
+
+        <h2>📋 Liste de mes compétitions</h2>
 
         {% if parties is empty %}
 
-            <div class="alert alert-info">
-                Aucune partie n'a encore été créée.
+            <div class="empty-state">
+
+                <div class="empty-icon">🎯</div>
+
+                <h3>Aucune partie pour le moment</h3>
+
+                <p>
+                    Vous n'avez pas encore créé de compétition.
+                </p>
+
+                <a href="{{ path('admin_partie_new') }}" class="btn-creer">
+                    ➕ Créer ma première partie
+                </a>
+
             </div>
 
         {% else %}
 
-            <table class="table table-striped table-bordered">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Nom</th>
-                        <th>Description</th>
-                        <th>Nombre de cibles</th>
-                        <th>Flèches par cible</th>
-                        <th>Statut</th>
-                        <th>Date de création</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
+            <div class="table-responsive">
 
-                <tbody>
-                    {% for partie in parties %}
+                <table class="table-parties">
+
+                    <thead>
                         <tr>
-                            <td>{{ partie.nom }}</td>
-                            <td>{{ partie.description }}</td>
-                            <td>{{ partie.nombreDeCibles }}</td>
-                            <td>{{ partie.flechesParCible }}</td>
-                            <td>{{ partie.statu }}</td>
-                            <td>{{ partie.createdAt|date('d/m/Y H:i') }}</td>
-                            <td>
-                                <a href="{{ path('admin_partie_show', {id: partie.id}) }}"
-                                   class="btn btn-info btn-sm">
-                                    Voir
-                                </a>
-
-                                <a href="{{ path('admin_partie_edit', {id: partie.id}) }}"
-                                   class="btn btn-warning btn-sm">
-                                    Modifier
-                                </a>
-
-                                <a href="{{ path('admin_grille_index', {id: partie.id}) }}"
-                                   class="btn btn-success btn-sm">
-                                    Gérer les notations
-                                </a>
-                            </td>
+                            <th>Nom</th>
+                            <th>Description</th>
+                            <th>Cibles</th>
+                            <th>Flèches / cible</th>
+                            <th>Statut</th>
+                            <th>Date de création</th>
+                            <th>Actions</th>
                         </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for partie in parties %}
+
+                        <tr>
+
+                            <td>
+                                <span class="nom-partie">
+                                    {{ partie.nom }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ partie.description ?: 'Aucune description' }}
+                            </td>
+
+                            <td>
+                                {{ partie.nombreDeCibles }}
+                            </td>
+
+                            <td>
+                                {{ partie.flechesParCible }}
+                            </td>
+
+                            <td>
+                                <span class="badge-statut statut-{{ partie.statu }}">
+                                    {% if partie.statu == 'brouillon' %}
+                                        Brouillon
+                                    {% elseif partie.statu == 'ouverte' %}
+                                        Inscriptions ouvertes
+                                    {% elseif partie.statu == 'en_cours' %}
+                                        En cours
+                                    {% elseif partie.statu == 'terminee' %}
+                                        Terminée
+                                    {% else %}
+                                        {{ partie.statu }}
+                                    {% endif %}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ partie.createdAt|date('d/m/Y à H:i') }}
+                            </td>
+
+                            <td>
+
+                                <div class="actions">
+
+                                    {# Voir les détails #}
+                                    <a
+                                        href="{{ path('admin_partie_show', {id: partie.id}) }}"
+                                        class="btn-action btn-voir">
+                                        👁 Voir
+                                    </a>
+
+                                    {# Modifier la partie #}
+                                    {% if partie.statu != 'terminee' %}
+                                        <a
+                                            href="{{ path('admin_partie_edit', {id: partie.id}) }}"
+                                            class="btn-action btn-modifier">
+                                            ✏️ Modifier
+                                        </a>
+                                    {% endif %}
+
+                                    {# Gérer les grilles de notation #}
+                                    {% if partie.statu != 'terminee' %}
+                                        <a
+                                            href="{{ path('admin_grille_index', {id: partie.id}) }}"
+                                            class="btn-action btn-notations">
+                                            🎯 Notations
+                                        </a>
+                                    {% endif %}
+
+                                    {# Brouillon : ouvrir les inscriptions #}
+                                    {% if partie.statu == 'brouillon' %}
+
+                                        <form
+                                            method="post"
+                                            action="{{ path('admin_partie_ouvrir', {id: partie.id}) }}">
+
+                                            <input
+                                                type="hidden"
+                                                name="_token"
+                                                value="{{ csrf_token('ouvrir' ~ partie.id) }}">
+
+                                            <button type="submit" class="btn-action btn-ouvrir">
+                                                🔓 Ouvrir les inscriptions
+                                            </button>
+
+                                        </form>
+
+                                    {# Ouverte : démarrer la partie #}
+                                    {% elseif partie.statu == 'ouverte' %}
+
+                                        <form
+                                            method="post"
+                                            action="{{ path('admin_partie_demarrer', {id: partie.id}) }}"
+                                            onsubmit="return confirm('Voulez-vous vraiment démarrer cette partie ?');">
+
+                                            <input
+                                                type="hidden"
+                                                name="_token"
+                                                value="{{ csrf_token('demarrer' ~ partie.id) }}">
+
+                                            <button type="submit" class="btn-action btn-demarrer">
+                                                ▶ Démarrer
+                                            </button>
+
+                                        </form>
+
+                                    {# En cours : terminer la partie #}
+                                    {% elseif partie.statu == 'en_cours' %}
+
+                                        <form
+                                            method="post"
+                                            action="{{ path('admin_partie_terminer', {id: partie.id}) }}"
+                                            onsubmit="return confirm('Attention : voulez-vous vraiment terminer cette partie ? Les résultats définitifs seront alors disponibles.');">
+
+                                            <input
+                                                type="hidden"
+                                                name="_token"
+                                                value="{{ csrf_token('terminer' ~ partie.id) }}">
+
+                                            <button type="submit" class="btn-action btn-terminer">
+                                                ⏹ Terminer
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                    {# Classement provisoire pendant la partie #}
+                                    {% if partie.statu == 'en_cours' %}
+
+                                        <a
+                                            href="{{ path('app_classement', {jeton: partie.jetonDePartage}) }}"
+                                            class="btn-action btn-scores">
+                                            🏆 Classement
+                                        </a>
+
+                                    {# Résultats définitifs après la partie #}
+                                    {% elseif partie.statu == 'terminee' %}
+
+                                        <a
+                                            href="{{ path('admin_partie_resultats', {id: partie.id}) }}"
+                                            class="btn-action btn-scores">
+                                            🏆 Résultats
+                                        </a>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
                     {% endfor %}
-                </tbody>
-            </table>
+
+                    </tbody>
+
+                </table>
+
+            </div>
 
         {% endif %}
 
     </div>
+
+</div>
+
 {% endblock %}

@@ -1,94 +1,483 @@
 
 {% extends 'base.html.twig' %}
 
-{% block title %}Détail des résultats{% endblock %}
+{% block title %}Détail des résultats - {{ participant.prenom }}{% endblock %}
 
 {% block body %}
 
-<div class="container mt-5">
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
 
-    <h1>Détail des résultats</h1>
+    .page-container {
+        max-width: 1100px;
+        margin: 40px auto;
+        padding: 0 15px;
+    }
 
-    <h2 class="mt-4">{{ participant.prenom }}</h2>
+    .page-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    }
 
-    <p>
-        <strong>Catégorie :</strong> {{ participant.categorie|capitalize }}
-        <br>
-        <strong>Sexe :</strong> {{ participant.sex|capitalize }}
-        <br>
-        <strong>Cibles validées :</strong> {{ participant.nombreCiblesValidees }}
-    </p>
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
 
-    <hr>
+    .header-title {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
 
-    <h3>Scores par cible</h3>
+    .header-icon {
+        font-size: 2.5rem;
+    }
+
+    .page-header h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .page-header p {
+        margin: 10px 0 0;
+        color: #dbeafe;
+    }
+
+    .btn-deconnexion {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        padding: 9px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .btn-deconnexion:hover {
+        background: white;
+        color: #1e3a8a;
+    }
+
+    .content-card {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+        margin-bottom: 25px;
+    }
+
+    .participant-info {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .info-item {
+        background: #eff6ff;
+        padding: 16px;
+        border-radius: 12px;
+        border-left: 4px solid #2563eb;
+    }
+
+    .info-label {
+        display: block;
+        color: #64748b;
+        font-size: 0.85rem;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #1e3a8a;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .participant-name {
+        color: #1e3a8a;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .section-title {
+        color: #1e3a8a;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .target-card {
+        background: white;
+        border-radius: 18px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+        overflow: hidden;
+        margin-bottom: 25px;
+    }
+
+    .target-header {
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+        padding: 17px 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .target-header h3 {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .target-total {
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-weight: 700;
+    }
+
+    .target-body {
+        padding: 22px;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .table {
+        vertical-align: middle;
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        background: #eff6ff;
+        color: #1e3a8a;
+        border-bottom: 2px solid #bfdbfe;
+        white-space: nowrap;
+        padding: 14px;
+    }
+
+    .table tbody td,
+    .table tfoot th {
+        padding: 14px;
+    }
+
+    .couleur-apercu {
+        display: inline-block;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        border: 1px solid #94a3b8;
+        vertical-align: middle;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .badge-fleche {
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-weight: 700;
+    }
+
+    .badge-points {
+        background: #dcfce7;
+        color: #166534;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-weight: 700;
+    }
+
+    .total-general {
+        background: linear-gradient(135deg, #166534, #15803d);
+        color: white;
+        padding: 25px 30px;
+        border-radius: 18px;
+        box-shadow: 0 8px 20px rgba(22, 101, 52, 0.18);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 30px;
+    }
+
+    .total-general h3 {
+        margin: 0;
+        font-size: 1.2rem;
+    }
+
+    .total-general strong {
+        font-size: 1.8rem;
+    }
+
+    .empty-message {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        padding: 25px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .footer-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        border: none;
+        transition: 0.2s;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.05);
+    }
+
+    .btn-blue {
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+    }
+
+    .btn-blue:hover {
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            padding: 22px;
+        }
+
+        .content-card {
+            padding: 20px;
+        }
+
+        .page-header h1 {
+            font-size: 1.4rem;
+        }
+
+        .participant-info {
+            grid-template-columns: 1fr;
+        }
+
+        .target-body {
+            padding: 15px;
+        }
+
+        .footer-actions {
+            flex-direction: column;
+        }
+
+        .btn-action {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .total-general {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="page-container">
+
+    {# En-tête de la page #}
+    <div class="page-header">
+
+        <div class="header-top">
+
+            <div class="header-title">
+                <div class="header-icon">🏆</div>
+
+                <div>
+                    <h1>Détail des résultats</h1>
+                    <p>Consultation des scores par cible et par flèche</p>
+                </div>
+            </div>
+
+            <a href="{{ path('app_logout') }}" class="btn-deconnexion">
+                🚪 Déconnexion
+            </a>
+
+        </div>
+
+    </div>
+
+    {# Informations du participant #}
+    <div class="content-card">
+
+        <h2 class="participant-name">
+            🏹 {{ participant.prenom }}
+        </h2>
+
+        <p class="text-muted mt-2 mb-0">
+            Résultats individuels de la compétition.
+        </p>
+
+        <div class="participant-info">
+
+            <div class="info-item">
+                <span class="info-label">Catégorie</span>
+                <span class="info-value">
+                    {{ participant.categorie|capitalize }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Sexe</span>
+                <span class="info-value">
+                    {{ participant.sex|capitalize }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Cibles validées</span>
+                <span class="info-value">
+                    🎯 {{ participant.nombreCiblesValidees }}
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+    {# Scores par cible #}
+    <h2 class="h4 section-title">
+        📊 Scores par cible
+    </h2>
 
     {% if detailsParCible is empty %}
 
-        <div class="alert alert-info">
-            Aucun score enregistré pour ce participant.
+        <div class="empty-message">
+            <h4>Aucun score enregistré</h4>
+
+            <p class="mb-0">
+                Aucun score n'a été enregistré pour ce participant.
+            </p>
         </div>
 
     {% else %}
 
         {% for numeroCible, groupe in detailsParCible %}
 
-            <div class="card mb-4">
+            <div class="target-card">
 
-                <div class="card-header">
-                    <h4 class="mb-0">Cible {{ numeroCible }}</h4>
+                <div class="target-header">
+
+                    <h3>
+                        🎯 Cible {{ numeroCible }}
+                    </h3>
+
+                    <span class="target-total">
+                        Total : {{ groupe.total }} points
+                    </span>
+
                 </div>
 
-                <div class="card-body">
+                <div class="target-body">
 
-                    <table class="table table-striped">
+                    <div class="table-responsive">
 
-                        <thead>
-                            <tr>
-                                <th>Flèche</th>
-                                <th>Valeur</th>
-                                <th>Couleur</th>
-                                <th>Points</th>
-                            </tr>
-                        </thead>
+                        <table class="table table-hover">
 
-                        <tbody>
-
-                            {% for score in groupe.scores %}
-
+                            <thead>
                                 <tr>
-                                    <td>{{ score.numeroFleche }}</td>
-                                    <td>{{ score.valeur }}</td>              
-                                    <td><span class="d-inline-flex align-items-center gap-2">
-                                            <span
-                                                style="
-                                                    display: inline-block;
-                                                    width: 18px;
-                                                    height: 18px;
-                                                    border-radius: 50%;
-                                                    background-color: {{ score.couleur }};
-                                                    border: 1px solid #999;">                             
-                                            </span>
-                                        {{ score.valeur }}
-                                    </span>
-                                </td>
-                                    <td>{{ score.points }}</td>
+                                    <th>Flèche</th>
+                                    <th>Valeur</th>
+                                    <th>Couleur</th>
+                                    <th>Points</th>
                                 </tr>
+                            </thead>
 
-                            {% endfor %}
+                            <tbody>
 
-                        </tbody>
+                                {% for score in groupe.scores %}
 
-                        <tfoot>
-                            <tr class="table-light">
-                                <th colspan="3" class="text-end">
-                                    Total de la cible
-                                </th>
-                                <th>{{ groupe.total }} points</th>
-                            </tr>
-                        </tfoot>
+                                    <tr>
 
-                    </table>
+                                        <td>
+                                            <span class="badge-fleche">
+                                                Flèche {{ score.numeroFleche }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <strong>{{ score.valeur }}</strong>
+                                        </td>
+
+                                        <td>
+
+                                            <div class="d-flex align-items-center gap-2">
+
+                                                <span
+                                                    class="couleur-apercu"
+                                                    style="background-color: {{ score.couleur }};"
+                                                ></span>
+
+                                                <small class="text-muted">
+                                                    {{ score.couleur }}
+                                                </small>
+
+                                            </div>
+
+                                        </td>
+
+                                        <td>
+                                            <span class="badge-points">
+                                                {{ score.points }} pts
+                                            </span>
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                            <tfoot>
+                                <tr class="table-light">
+
+                                    <th colspan="3" class="text-end">
+                                        Total de la cible
+                                    </th>
+
+                                    <th>
+                                        {{ groupe.total }} points
+                                    </th>
+
+                                </tr>
+                            </tfoot>
+
+                        </table>
+
+                    </div>
 
                 </div>
 
@@ -98,17 +487,29 @@
 
     {% endif %}
 
-    <div class="alert alert-success text-end">
-        <h3 class="mb-0">
-            Total général : {{ totalPoints }} points
-        </h3>
+    {# Total général #}
+    <div class="total-general">
+
+        <h3>🏆 Total général</h3>
+
+        <strong>{{ totalPoints }} points</strong>
+
     </div>
 
-    <a href="{{ path('admin_partie_resultats', {
-        id: partie.id
-    }) }}" class="btn btn-secondary">
-        Retour aux classements
-    </a>
+    {# Boutons de navigation #}
+    <div class="footer-actions">
+
+        <a href="{{ path('admin_partie_resultats', {id: partie.id}) }}"
+           class="btn-action btn-blue">
+            ← Retour aux classements
+        </a>
+
+        <a href="{{ path('admin_partie_show', {id: partie.id}) }}"
+           class="btn-action btn-blue">
+            🏹 Retour à la partie
+        </a>
+
+    </div>
 
 </div>
 

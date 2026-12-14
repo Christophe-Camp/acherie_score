@@ -4,101 +4,448 @@
 {% block title %}Valeurs de notation{% endblock %}
 
 {% block body %}
-    <div class="container mt-5">
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h1>Valeurs de notation</h1>
-                <p class="text-muted">
-                    Grille : {{ grille.nom }}
-                </p>
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, #dbeafe, transparent 40%),
+            #f1f5f9;
+    }
+
+    .page-container {
+        max-width: 1150px;
+        margin: 40px auto;
+        padding: 0 15px;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    }
+
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .header-title {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .header-icon {
+        font-size: 2.5rem;
+    }
+
+    .page-header h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .page-header p {
+        margin: 10px 0 0;
+        color: #dbeafe;
+    }
+
+    .btn-deconnexion {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        padding: 9px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .btn-deconnexion:hover {
+        background: white;
+        color: #1e3a8a;
+    }
+
+    .content-card {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .grille-info {
+        background: #eff6ff;
+        border-left: 4px solid #2563eb;
+        padding: 15px 18px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+    }
+
+    .grille-info strong {
+        color: #1e3a8a;
+    }
+
+    .actions-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+    }
+
+    .section-title {
+        color: #1e3a8a;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        border: none;
+        transition: 0.2s;
+        cursor: pointer;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.05);
+    }
+
+    .btn-orange {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+    }
+
+    .btn-orange:hover {
+        color: white;
+    }
+
+    .btn-blue {
+        background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        color: white;
+    }
+
+    .btn-blue:hover {
+        color: white;
+    }
+
+    .btn-warning-custom {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+    }
+
+    .btn-warning-custom:hover {
+        color: white;
+    }
+
+    .btn-danger-custom {
+        background: linear-gradient(135deg, #ef4444, #b91c1c);
+        color: white;
+    }
+
+    .btn-danger-custom:hover {
+        color: white;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .table {
+        vertical-align: middle;
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        background: #eff6ff;
+        color: #1e3a8a;
+        border-bottom: 2px solid #bfdbfe;
+        white-space: nowrap;
+        padding: 15px;
+    }
+
+    .table tbody td {
+        padding: 15px;
+    }
+
+    .table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .couleur-apercu {
+        display: inline-block;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        vertical-align: middle;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+    }
+
+    .badge-points {
+        background: #dcfce7;
+        color: #166534;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-weight: 700;
+    }
+
+    .badge-ordre {
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-weight: 700;
+    }
+
+    .empty-message {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        padding: 25px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .footer-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            padding: 22px;
+        }
+
+        .content-card {
+            padding: 20px;
+        }
+
+        .page-header h1 {
+            font-size: 1.4rem;
+        }
+
+        .actions-top,
+        .footer-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-action {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .actions-cell {
+            min-width: 190px;
+        }
+    }
+</style>
+
+<div class="page-container">
+
+    {# En-tête de la page #}
+    <div class="page-header">
+
+        <div class="header-top">
+
+            <div class="header-title">
+                <div class="header-icon">🎯</div>
+
+                <div>
+                    <h1>Valeurs de notation</h1>
+                    <p>Gestion des points et des couleurs de notation</p>
+                </div>
             </div>
 
-            <a href="{{ path('admin_valeur_notation_new', {id: grille.id}) }}"
-               class="btn btn-primary">
-                Ajouter une valeur
+            <a href="{{ path('app_logout') }}" class="btn-deconnexion">
+                🚪 Déconnexion
             </a>
+
         </div>
 
+    </div>
+
+    <div class="content-card">
+
+        {# Informations de la grille #}
+        <div class="grille-info">
+            <strong>📋 Grille concernée :</strong>
+            {{ grille.nom }}
+        </div>
+
+        {# Titre et bouton d'ajout #}
+        <div class="actions-top">
+
+            <h2 class="h4 section-title">
+                Liste des valeurs
+            </h2>
+
+            <a href="{{ path('admin_valeur_notation_new', {id: grille.id}) }}"
+               class="btn-action btn-orange">
+                ➕ Ajouter une valeur
+            </a>
+
+        </div>
+
+        {# Messages flash #}
         {% for message in app.flashes('success') %}
-            <div class="alert alert-success">
-                {{ message }}
+
+            <div class="alert alert-success rounded-3">
+                ✔️ {{ message }}
             </div>
+
         {% endfor %}
 
         {% if valeurs is empty %}
 
-            <div class="alert alert-info">
-                Aucune valeur de notation n'a encore été créée pour cette grille.
+            <div class="empty-message">
+
+                <h4>Aucune valeur de notation</h4>
+
+                <p>
+                    Tu n'as pas encore créé de valeur pour cette grille.
+                </p>
+
+                <a href="{{ path('admin_valeur_notation_new', {id: grille.id}) }}"
+                   class="btn-action btn-orange">
+                    ➕ Créer la première valeur
+                </a>
+
             </div>
 
         {% else %}
 
-            <table class="table table-striped table-bordered align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Ordre</th>
-                        <th>Couleur</th>
-                        <th>Nom</th>
-                        <th>Points</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
+            {# Tableau des valeurs #}
+            <div class="table-responsive">
 
-                <tbody>
-                    {% for valeur in valeurs %}
+                <table class="table table-hover">
+
+                    <thead>
                         <tr>
-                            <td>{{ valeur.ordreAffichage }}</td>
-
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <span style="
-                                        display: inline-block;
-                                        width: 30px;
-                                        height: 30px;
-                                        background-color: {{ valeur.couleur }};
-                                        border: 1px solid #000;
-                                        border-radius: 5px;
-                                    "></span>
-
-                                    <small>{{ valeur.couleur }}</small>
-                                </div>
-                            </td>
-
-                            <td>{{ valeur.label }}</td>
-                            <td>{{ valeur.points }}</td>
-
-                            <td>
-                                <a href="{{ path('admin_valeur_notation_edit', {id: valeur.id}) }}"
-                                   class="btn btn-warning btn-sm">
-                                    Modifier
-                                </a>
-
-                                <form method="post"
-                                      action="{{ path('admin_valeur_notation_delete', {id: valeur.id}) }}"
-                                      class="d-inline"
-                                      onsubmit="return confirm('Voulez-vous vraiment supprimer cette valeur de notation ?');">
-
-                                    <input type="hidden"
-                                           name="_token"
-                                           value="{{ csrf_token('delete' ~ valeur.id) }}">
-
-                                    <button type="submit" class="btn btn-danger btn-sm">
-                                        Supprimer
-                                    </button>
-                                </form>
-                            </td>
+                            <th>Ordre</th>
+                            <th>Couleur</th>
+                            <th>Nom</th>
+                            <th>Points</th>
+                            <th>Actions</th>
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+
+                    <tbody>
+
+                        {% for valeur in valeurs %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="badge-ordre">
+                                        {{ valeur.ordreAffichage }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+
+                                        <span class="couleur-apercu"
+                                              style="background-color: {{ valeur.couleur }};">
+                                        </span>
+
+                                        <small class="text-muted">
+                                            {{ valeur.couleur }}
+                                        </small>
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <strong>{{ valeur.label }}</strong>
+                                </td>
+
+                                <td>
+                                    <span class="badge-points">
+                                        {{ valeur.points }} pts
+                                    </span>
+                                </td>
+
+                                <td class="actions-cell">
+
+                                    <div class="d-flex flex-wrap gap-2">
+
+                                        {# Modifier la valeur #}
+                                        <a href="{{ path('admin_valeur_notation_edit', {id: valeur.id}) }}"
+                                           class="btn-action btn-warning-custom">
+                                            ✏️ Modifier
+                                        </a>
+
+                                        {# Supprimer la valeur #}
+                                        <form method="post"
+                                              action="{{ path('admin_valeur_notation_delete', {id: valeur.id}) }}"
+                                              onsubmit="return confirm('Voulez-vous vraiment supprimer cette valeur de notation ?');">
+
+                                            <input type="hidden"
+                                                   name="_token"
+                                                   value="{{ csrf_token('delete' ~ valeur.id) }}">
+
+                                            <button type="submit"
+                                                    class="btn-action btn-danger-custom">
+                                                🗑️ Supprimer
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
 
         {% endif %}
 
-        <a href="{{ path('admin_grille_index', {id: grille.partie.id}) }}"
-           class="btn btn-secondary mt-3">
-            Retour aux grilles
-        </a>
+        {# Navigation #}
+        <div class="footer-actions">
+
+            <a href="{{ path('admin_grille_index', {id: grille.partie.id}) }}"
+               class="btn-action btn-blue">
+                ← Retour aux grilles
+            </a>
+
+            <a href="{{ path('admin_partie_show', {id: grille.partie.id}) }}"
+               class="btn-action btn-blue">
+                🏹 Retour à la partie
+            </a>
+
+            <a href="{{ path('admin_partie_index') }}"
+               class="btn-action btn-blue">
+                📋 Retour aux compétitions
+            </a>
+
+        </div>
 
     </div>
+
+</div>
+
 {% endblock %}

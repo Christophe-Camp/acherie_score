@@ -27,7 +27,8 @@ class ParticipantType extends AbstractType
                     'Homme' => 'homme',
                     'Femme' => 'femme',
                 ],
-                'placeholder' => 'Choisir le sexe',
+                'expanded' => true,
+                'multiple' => false,
             ])
 
             // Catégorie du participant
@@ -37,7 +38,8 @@ class ParticipantType extends AbstractType
                     'Adulte' => 'adulte',
                     'Enfant' => 'enfant',
                 ],
-                'placeholder' => 'Choisir une catégorie',
+                'expanded' => true,
+                'multiple' => false,
             ])
 
             // Numéro de la cible de départ
